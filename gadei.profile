@@ -1,0 +1,33 @@
+DIR=$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )
+export GADEI_HOME=$DIR
+if  [ x$NLC_PLATFORM == "xlocal" ] 
+then
+     echo "local"
+     export TORCH_HOME=/home/weiz/torch/distro/install
+     export CUDA_HOME=/usr/local/cuda-7.0
+elif [ x$NLC_PLATFORM == "xx1" ] 
+then
+     echo "X1 Carbon"
+     export TORCH_HOME=/home/wei/torch/install/
+     export CUDA_HOME=/usr/local/cuda-8.0/
+
+elif [ x$NLC_PLATFORM == "xdigits" ] 
+then
+     echo "digits"
+     export TORCH_HOME=/home/minwei/torch/install/
+     export CUDA_HOME=/usr/local/cuda-7.5/
+elif [ x$NLC_PLATFORM == "xbluej" ] 
+then
+     echo "bluej"
+     export TORCH_HOME=/home/mfeng/torch/install/
+     export CUDA_HOME=/usr/local/cuda/
+elif [ x$NLC_PLATFORM == "xk80_16" ]
+then
+     echo "k80-16 softlayer"
+     export TORCH_HOME=/torch/install/
+     export CUDA_HOME=/usr/local/cuda/
+else
+     echo "softlayer"
+     export TORCH_HOME=/root/torch/install/
+     export CUDA_HOME=/usr/local/cuda/
+fi
