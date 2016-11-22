@@ -11,9 +11,9 @@
 #include <iostream>
 #include <map>
 #include <vector>
-//#include "commons.h"
-#define ASGD 0
-#define MAVG 1
+#include "commons.h"
+//#define ASGD 0
+//#define MAVG 1
 
 namespace gadei {
 typedef unsigned char uint8;

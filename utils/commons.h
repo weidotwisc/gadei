@@ -8,7 +8,8 @@
 #ifndef COMMONS_H_
 #define COMMONS_H_
 
-
+#define ASGD 0
+#define MAVG 1
 
 
 

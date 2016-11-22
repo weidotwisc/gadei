@@ -24,7 +24,7 @@ extern "C" {
 #endif
 
 #include "GadeiC.h"
-
+#include "commons.h"
 typedef struct {
 	void  *data;
 	long   size;
