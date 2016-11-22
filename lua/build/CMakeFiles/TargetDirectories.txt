@@ -1,0 +1,1 @@
+/home/wei/workspace/cpp/gadei/lua/build/CMakeFiles/lgadei.dir

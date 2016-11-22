@@ -1,0 +1,71 @@
+/*
+ * MAVGPSProc.cpp
+ *
+ *  Created on: Apr 4, 2016
+ *      Author: weiz
+ */
+
+#include "gadei/tester/TesterGlobals.h"
+#include <iostream>
+#include <sstream>
+#include <stdlib.h>
+#include <string.h>
+#include <omp.h>
+#include <ctime>
+#include "cuda/CudaUtils.h"
+#include "MAVGPSProc.h"
+
+#include "MAVGGlobals.h"
+#include "utils/MathUtils.h"
+#include "utils/MemUtils.h"
+#include "utils/Logger.h"
+#include "utils/CheckUtils.h"
+//#include <cblas.h>
+namespace gadei {
+
+MAVGPSProc::MAVGPSProc(int workNum) :
+		workerNum(workNum), learner_head(0), firstGradientFlag(false) {
+#ifdef NLC_PROFILE
+	recvTimer=PerfTimer("PS recvTimer");
+	recvMemcpyTimer=PerfTimer("PS recvMemcpyTimer");
+	sendTimer=PerfTimer("PS sendTimer");
+	sendMemcpyTimer=PerfTimer("PS sendMemcpyTimer");
+	applyUpdateTimer=PerfTimer("PS applyUpdateTimer");
+	applyUpdateGrabLockTimer=PerfTimer("PS applyUpdateGrabLockTimer");
+	testTimer=PerfTimer("PS testTimer");
+#endif
+
+	updateTimes = 0;
+	whichEpoch = 1;
+	omp_set_num_threads(gadei::GadeiParams::psOmpThdNum);
+	gadei::Logger::log(gadei::INFO, "%s:%d",  "psOmpThdNum ", gadei::GadeiParams::psOmpThdNum);
+}
+
+
+void MAVGPSProc::avgWeights(){
+	// step 1 memset g_param_ptr 0
+	memset(gadei_mavg::g_param_ptr, 0, gadei::GadeiParams::modelElemNum);
+
+	// step 2
+	for(size_t i = 0; i < workerNum; ++i){
+		gadei::MathUtils::s_vec_add(gadei_mavg::g_param_ptr, (gadei_mavg::g_q_buffer[i]), gadei::GadeiParams::modelElemNum);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+MAVGPSProc::~MAVGPSProc() {
+
+
+}
+
+} /* namespace shmnlc */

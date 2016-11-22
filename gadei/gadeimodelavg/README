@@ -1,0 +1,1 @@
+This package implements model averaging in its simplest form: hardsync model averaging. Later we can use nccl to implement this.

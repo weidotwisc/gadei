@@ -1,0 +1,26 @@
+/*
+ * GadeiFactory.cpp
+ *
+ *  Created on: Jun 8, 2016
+ *      Author: weiz
+ */
+
+#include "GadeiFactory.h"
+#include "gadei/gadeifine/GadeiFine.h"
+namespace gadei {
+bool GadeiFactory::gadeiParamsInitialized = false;
+Gadei* GadeiFactory::generateGadei(std::string confFile){
+	GadeiParams::initFromFile(confFile);
+	GadeiFactory::gadeiParamsInitialized = true;
+	switch(GadeiParams::optLevel){ // a legacy name carrying from NLCSHM, probably rename it later
+	case LEVEL2:
+		return new GadeiFine();
+	default:
+		std::cerr<<"[C++] GadeiParams optLevel "<<GadeiParams::optLevel<<" not implemented yet."<<std::endl;
+		break;
+
+	}
+	return NULL;
+}
+
+} /* namespace gadei */

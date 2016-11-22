@@ -1,0 +1,1 @@
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=1 ~/torch_openmpi/install/bin/th cnn.lua -batchSize 16 -type cuda -batchSizeTest 1 -trainFile NLC_data/yelp/train_500k -validFile NLC_data/yelp/valid_2000 -testFile NLC_data/yelp/test_2000 -embeddingFile NLC_data/filtered.vectors100.txt -numLabels 5
