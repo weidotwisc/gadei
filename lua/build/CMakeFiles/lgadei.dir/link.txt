@@ -1,1 +1,0 @@
-/usr/bin/cc  -fPIC    -shared -Wl,-soname,liblgadei.so -o liblgadei.so CMakeFiles/lgadei.dir/lua-gadei.c.o  -L/home/wei/torch/install/lib  -L/home/wei/workspace/cpp/gadei/lua/../lib -lluaT /home/wei/torch/install/lib/libTH.so.0 -lgadei /opt/OpenBLAS/lib/libopenblas.so -lrt -lm -Wl,-rpath,/home/wei/torch/install/lib:/home/wei/workspace/cpp/gadei/lua/../lib:/opt/OpenBLAS/lib: 
