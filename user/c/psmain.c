@@ -35,8 +35,9 @@ void runASGD(){
 void runMAVG(){
 
 	while(!isFinished()){ // Gadei function
-		psWorkerBarrier();//
+		psWorkerBarrier();// wait for the weights copied in from the learners
 		consumeOneWeight(); // Gadei function
+		psWorkerBarrier(); // wait for weights copied out to the learners
 	}
 }
 

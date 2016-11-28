@@ -57,7 +57,8 @@ void GadeiModelAvg::consumeOneGradient() {
 }
 
 void GadeiModelAvg::consumeOneWeight(){
-    Logger::log(FATAL, "consumeOneGradient() not implemented in GadeiModelAvg.cpp");
+   // Logger::log(FATAL, "consumeOneGradient() not implemented in GadeiModelAvg.cpp");
+	ps->avgWeights();
 }
 
 void GadeiModelAvg::psWorkerBarrier(){
@@ -95,10 +96,12 @@ void GadeiModelAvg::pushGrad(float* gradBuffer){
 
 void GadeiModelAvg::pushWeights(float* weightsBuffer){
     worker->sendWeights(weightsBuffer);
+    this->psWorkerBarrier(); // added on 2016-11-28, after sending the gradients, get a barrier
 }
 
 
 bool GadeiModelAvg::getWeights(float* weightsBuffer){
+	this->psWorkerBarrier();
 	return worker->recvWeights(weightsBuffer);
 }
 
