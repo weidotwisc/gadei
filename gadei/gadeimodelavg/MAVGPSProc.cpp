@@ -44,7 +44,7 @@ MAVGPSProc::MAVGPSProc(int workNum) :
 
 void MAVGPSProc::avgWeights(){
 	// step 1 memset g_param_ptr 0
-	memset(gadei_mavg::g_param_ptr, 0, gadei::GadeiParams::modelElemNum);
+	memset(gadei_mavg::g_param_ptr, 0, gadei::GadeiParams::modelSize);
 
 	// step 2
 	for(size_t i = 0; i < workerNum; ++i){

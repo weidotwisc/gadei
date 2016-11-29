@@ -1,4 +1,4 @@
-rm -fr /tmp/shm/jewel
+rm -fr /tmp/shm/
 mkdir -p /tmp/shm
 rm -fr ./ps.result.txt
 rm -fr ./test.result.txt
