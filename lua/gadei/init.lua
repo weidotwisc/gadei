@@ -24,6 +24,14 @@ function gadei.init(conf, lid)
   _lgadei.init(conf, lid)
 end
 
+function gadei.set_ci(ci)
+   _lgadei.set_ci(ci)
+end
+
+function gadei.set_minibatchsize(mu)
+   _lgadei.set_minibatchsize(mu)
+end
+
 function gadei.copy_in(t)
   _lgadei.copy_in(t:storage())
 end

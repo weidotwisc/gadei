@@ -11,6 +11,7 @@
 #include "GadeiFactory.h"
 #include "utils/Logger.h"
 #include "utils/GadeiParams.h"
+#include "utils/commons.h"
 #include <string.h>
 #ifdef __cplusplus
 extern "C"{
@@ -20,6 +21,16 @@ void initGadei(const char * confFileName){
 	gd = gadei::GadeiFactory::generateGadei(std::string(confFileName));
 	gadei::Logger::log(gadei::DEBUG, "gd is generated at %08x", gd);
 }
+
+/** setter for GadeiParams ***/
+void setCI(int ci){
+	gadei::GadeiParams::setCI(ci);
+}
+
+void setMiniBatchSize(int mu){
+	gadei::GadeiParams::setMiniBatchSize(mu);
+}
+/** end of setter for GadeiParams ***/
 
 void panguMemory(){
 	gd->panguMemory();
@@ -46,15 +57,13 @@ void psWorkerBarrier(){
 void registerAsALearner(int workerID){
 	gd->registerAsALearner(workerID);
 }
-void pushGrad(float* gradBuffer){
-	gd->pushGrad(gradBuffer);
-}
-void pushWeights(float *weightsBuffer){
-	gd->pushWeights(weightsBuffer);
+void push(float* pushBuffer){
+
+	gd->push(pushBuffer);
 }
 
-bool getWeights(float* weightsBuffer){
-	return gd->getWeights(weightsBuffer);
+bool pull(float* pullBuffer){
+	return gd->pull(pullBuffer);
 }
 bool isFinished(){
 	return gd->isFinished();

@@ -44,19 +44,16 @@ public:
 	 * following training can overwrite @gradBuffer
 	 * @gradBuffer can be either on CPU or GPU
 	 */
-	 void pushGrad(float* gradBuffer);
+	 void push(float* gradBuffer);
 
-	 /**
-	  * @param weightsBuffer, to support model averaging , added on 2016-09-27
-	  */
-	 void pushWeights(float *weightsBuffer);
+
 	/**
 	 * @param weightsBuffer, the weights buffer used by learner.
 	 * @return true if the weightsBuffer is filled with updated weights; false if the weightsBuffer is not re-filled
 	 * This is a blocking call. That is after the call returns, @weightsBuffer contains weights used for the training.
 	 * @weightsBuffer can be either on CPU or GPU.
 	 */
-	 bool getWeights(float* weightsBuffer);
+	 bool pull(float* weightsBuffer);
 
 	 void registerAsTester();
 	/**

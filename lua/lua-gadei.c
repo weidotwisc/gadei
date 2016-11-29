@@ -49,6 +49,36 @@ static int lgadei_init(lua_State *L)
 	return 0;
 }
 
+static int lgadei_set_ci(lua_State *L)
+{
+
+	int         ci;
+
+	/* Check the arguments are valid. */
+
+	ci =  luaL_checkint(L, 1);
+
+	setCI(ci);
+
+
+	return 0;
+}
+
+static int lgadei_set_minibatchsize(lua_State *L)
+{
+
+	int         mu;
+
+	/* Check the arguments are valid. */
+
+	mu =  luaL_checkint(L, 1);
+
+	setMiniBatchSize(mu);
+
+
+	return 0;
+}
+
 static int lgadei_copy_in(lua_State *L)
 {
 	/* THStorage: torch/pkg/torch/lib/TH/generic/THStorage.h */
@@ -93,7 +123,7 @@ static int lgadei_push(lua_State *L)
 	type = luaT_typename(L, 1);
 	t = luaT_toudata(L, 1, type);
 
-	pushGrad((float *) t->data);
+	push((float *) t->data);
 	
 	return 0;
 }
@@ -108,7 +138,7 @@ static int lgadei_pull(lua_State *L)
 	type = luaT_typename(L, 1);
 	t = luaT_toudata(L, 1, type);
 
-	int res = getWeights((float *) t->data);
+	int res = pull((float *) t->data);
 	//printf("[DEBUG] res from lgadei_pull %d \n", res);
 	if(res == 0 ){
 	  lua_pushinteger(L, 0);
@@ -132,6 +162,8 @@ static int lgadei_reclaim(lua_State *L){
 
 static const struct luaL_Reg lgadei_functions[] = {
 	{ "init",          lgadei_init   },
+	{ "set_ci",		   lgadei_set_ci},
+	{ "set_minibatchsize,", lgadei_set_minibatchsize},
 	{ "push",          lgadei_push   },
 	{ "pull",          lgadei_pull   },
 	{ "copy_in",       lgadei_copy_in   },

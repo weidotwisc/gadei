@@ -18,7 +18,7 @@ std::string GadeiParams::shmRootDir = "/dev/shm/ANON";
 int GadeiParams::numWorker = 4;
 
 size_t GadeiParams::numEpochs = 0 ;
-size_t GadeiParams::batchSize = 0;
+size_t GadeiParams::miniBatchSize = 0;
 
 size_t GadeiParams::totalUpdateTimes = 0;
 size_t GadeiParams::modelSize = 0; // model size in bytes
@@ -37,6 +37,7 @@ bool GadeiParams::lockfree = false;
 std::map<int, int> GadeiParams::deviceIDMap;
 bool GadeiParams::deviceIDMapSpecified = false;
 role g_role = LAUNCHER;
+int GadeiParams::ci = 1; //by default, the CI is 1
 void GadeiParams::infer(){
 	GadeiParams::updateTimesPerEpoch = GadeiParams::totalUpdateTimes / GadeiParams::numEpochs;
 	GadeiParams::shmRootDir = "/tmp/shm/" + GadeiParams::jobID;
@@ -73,8 +74,8 @@ void GadeiParams::parseKVLine(std::string line){
 
 	if(key.compare("numEpochs") == 0){ // handle number of Labels
 		GadeiParams::numEpochs = atoi(value.c_str());
-	}else if(key.compare("batchSize") == 0){
-		GadeiParams::batchSize = atoi(value.c_str());
+	}else if(key.compare("miniBatchSize") == 0){
+		GadeiParams::miniBatchSize = atoi(value.c_str());
 	}else if(key.compare("totalUpdateTimes") == 0){
 		GadeiParams::totalUpdateTimes = atol(value.c_str());
 	}else if(key.compare("modelSize") == 0){
@@ -198,5 +199,12 @@ std::string GadeiParams::getSHMFieldDir(std::string fieldName){
 	return GadeiParams::shmRootDir + "/" + fieldName;
 }
 
+void GadeiParams::setCI(int ci){
+	GadeiParams::ci = ci;
+}
+
+void GadeiParams::setMiniBatchSize(int mu){
+	GadeiParams::miniBatchSize = mu;
+}
 
 } /* namespace shmnlc */

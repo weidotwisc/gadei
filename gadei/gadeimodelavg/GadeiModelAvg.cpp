@@ -27,7 +27,9 @@ void GadeiModelAvg::panguMemory() {
 }
 /*** END of Launcher process ***/ 
 
-/*** START of PS ***/
+
+/*** START of SHARED by PS/WORKER ***/
+
 void GadeiModelAvg::copyOutParams(float *src){
     if(g_role == PS_ROLE){
     	Logger::log(INFO, "Initialized weights from PS on CPU, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_mavg::g_param_ptr, (void*)src, GadeiParams::modelSize);
@@ -36,12 +38,22 @@ void GadeiModelAvg::copyOutParams(float *src){
     	Logger::log(INFO, "Initialized weights from Worker, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_mavg::g_param_ptr, (void*)src, GadeiParams::modelSize);
     	MemUtils::memcpyNLC((void*)gadei_mavg::g_param_ptr, false, (void*)src, GadeiParams::onGPU, GadeiParams::modelSize);
     }else{
-    	Logger::log(FATAL, "copyOutParams MUST not be used by Tester.");
+    	Logger::log(FATAL, "copyOutParams MUST be used by either PS or WORKER.");
     }
+}
 
 
+void GadeiModelAvg::psWorkerBarrier(){
+  Logger::log(DEBUG, " about to barrier");
+  pthread_barrier_wait(&(gadei_mavg::g_state->barrier)); // added on 2016-06-21
+  Logger::log(DEBUG, "finished barrier");
 
 }
+
+/*** END of SHARED by PS/WORKER ***/
+
+/*** START of PS ***/
+
 
 void GadeiModelAvg::registerAsPS(){
 	g_role = PS_ROLE;
@@ -52,24 +64,36 @@ void GadeiModelAvg::registerAsPS(){
 	ps = new MAVGPSProc(GadeiParams::numWorker);
 }
 
+/**
+ * consume all the weights contributed by the learners
+ * when this method is called, we must ensure that no datarace can occur
+ */
+void GadeiModelAvg::consumeOneWeight(){
+	ps->avgWeights();
+
+}
+
+bool GadeiModelAvg::isFinished(){
+		 return gadei_mavg::g_state->g_finished;
+}
+
+int GadeiModelAvg::getWhichEpoch(){
+	return gadei_mavg::g_state->whichEpoch;
+}
+
+/*** END of PS ***/
+
+
+
 void GadeiModelAvg::consumeOneGradient() {
 	Logger::log(FATAL, "consumeOneGradient() not implemented in GadeiModelAvg.cpp");
 }
 
-void GadeiModelAvg::consumeOneWeight(){
-   // Logger::log(FATAL, "consumeOneGradient() not implemented in GadeiModelAvg.cpp");
-	ps->avgWeights();
-}
-
-void GadeiModelAvg::psWorkerBarrier(){
-  Logger::log(DEBUG, " about to barrier");
-	pthread_barrier_wait(&(gadei_mavg::g_state->barrier)); // added on 2016-06-21
-	  Logger::log(DEBUG, "finished barrier");
-	
-}
 
 
-/*** END of PS ***/
+
+
+
 
 
 /*** START of Learner ***/ 
@@ -90,28 +114,20 @@ void GadeiModelAvg::copyInParams(float *dst){
 	}
 }
 
-void GadeiModelAvg::pushGrad(float* gradBuffer){
-    Logger::log(FATAL, "pushGrad() not implemented in GadeiModelAvg.cpp");
-}
 
-void GadeiModelAvg::pushWeights(float* weightsBuffer){
+
+void GadeiModelAvg::push(float* weightsBuffer){
     worker->sendWeights(weightsBuffer);
     this->psWorkerBarrier(); // added on 2016-11-28, after sending the gradients, get a barrier
 }
 
 
-bool GadeiModelAvg::getWeights(float* weightsBuffer){
+bool GadeiModelAvg::pull(float* weightsBuffer){
 	this->psWorkerBarrier();
 	return worker->recvWeights(weightsBuffer);
 }
 
-bool GadeiModelAvg::isFinished(){
-		 return gadei_mavg::g_state->g_finished;
-}
 
-int GadeiModelAvg::getWhichEpoch(){
-	return gadei_mavg::g_state->whichEpoch;
-}
 
 /*** END of Learner ***/
 

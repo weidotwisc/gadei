@@ -210,15 +210,17 @@ function train()
             optimMethod(feval, parameters, optimState)
 	    trainTime = trainTime + torch.toc(trainTic)
 	    trainTimes = trainTimes + 1
-            gradParameters:mul(-opt.learningRate)
-	    pushTic = torch.tic()
-            gadei.push(gradParameters)
-	    pushTime = pushTime + torch.toc(pushTic)
-	    pushTimes = pushTimes + 1
-            pullTic = torch.tic()
-            gadei.pull(parameters)
-	    pullTime = pullTime + torch.toc(pullTic)
-	    pullTimes = pullTimes + 1
+            --gradParameters:mul(-opt.learningRate)
+	    if(batches % opt.ci == 0) then
+	       pushTic = torch.tic()
+	       gadei.push(parameters)
+	       pushTime = pushTime + torch.toc(pushTic)
+	       pushTimes = pushTimes + 1
+	       pullTic = torch.tic()
+	       gadei.pull(parameters)
+	       pullTime = pullTime + torch.toc(pullTic)
+	       pullTimes = pullTimes + 1
+	    end
             epoch = gadei.get_which_epoch()
 	    
 	       

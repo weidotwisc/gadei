@@ -55,7 +55,7 @@ public:
 
 	static int numWorker;
 	static size_t numEpochs;
-	static size_t batchSize;
+	static size_t miniBatchSize;
 	static size_t totalUpdateTimes;
 	static size_t modelSize; // model size in bytes
 	static size_t modelElemNum; // model number of elements
@@ -80,6 +80,9 @@ public:
 	static void buildDeviceIDMap(std::string val);
 	static std::string getSHMRootDir();
 	static std::string getSHMFieldDir(std::string fieldName);
+	static void setCI(int ci); // added on 2016-11-28, set communication interval
+	static int ci; // added on 2016-11-28, communication interval
+	static void setMiniBatchSize(int mu);
 private:
 	static std::string shmRootDir;
 

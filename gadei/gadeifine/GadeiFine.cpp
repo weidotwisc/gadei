@@ -94,15 +94,13 @@ void GadeiFine::copyInParams(float *dst){
 	}
 }
 
-void GadeiFine::pushGrad(float* gradBuffer){
+void GadeiFine::push(float* gradBuffer){
 	worker->asyncSendGradients(gradBuffer);
 }
 
-void GadeiFine::pushWeights(float *weightsBuffer){
-	Logger::log(FATAL, "GadeiFine::pushWeights is not implemented.");
-}
 
-bool GadeiFine::getWeights(float* weightsBuffer){
+
+bool GadeiFine::pull(float* weightsBuffer){
 	return worker->asyncRecvParams(weightsBuffer);
 }
 

@@ -17,11 +17,11 @@ void run(int workerID){
 	while(!isFinished()){
 		float *grad = calGradeints();
 
-		pushGrad(grad); // GADEI function
+		push(grad); // GADEI function
 
 		float *weights = getWorkerWeights();
 
-		getWeights(weights); // GADEI function
+		pull(weights); // GADEI function
 
 	}
 

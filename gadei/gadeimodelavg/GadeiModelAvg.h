@@ -64,26 +64,17 @@ public:
 	 * following training can overwrite @gradBuffer
 	 * @gradBuffer can be either on CPU or GPU
 	 */
-	void pushGrad(float* gradBuffer);
+	void push(float* weightsBuffer);
 
-	/**
-	 * @param weightsBuffer
-	 * push weights, to support model averaging. Added on 2016-09-29
-	 */
-	void pushWeights(float* weightsBuffer);
+
 	/**
 	 * @param weightsBuffer, the weights buffer used by learner.
 	 * @return true if the weightsBuffer is filled with updated weights; false if the weightsBuffer is not re-filled
 	 * This is a blocking call. That is after the call returns, @weightsBuffer contains weights used for the training.
 	 * @weightsBuffer can be either on CPU or GPU.
 	 */
-	bool getWeights(float* weightsBuffer);
-	/**
-	 * @param weightsBuffer, the weights buffer used by tester
-	 * @param epochID, which epoch tester wants to test. User should call this function with a monotonously increased epochID,
-	 * i.e., the queue runtime system doesn't keep history of the weights in memory.
-	 * @return which epoch's weights have been returned.
-	 */
+	bool pull(float* weightsBuffer);
+
 
 
 	/**

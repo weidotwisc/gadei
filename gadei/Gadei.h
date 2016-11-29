@@ -58,31 +58,24 @@ public:
 	virtual void registerAsALearner(int workerID) = 0;
 
 	/**
-	 * @param gradBuffer, the gradient buffer, that Queue runtime needs to ship to the parameter server.
+	 * Modified on 2016-11-29, push could either push weights or push gradients
+	 * When it is gradBuffer, the gradient buffer, that Queue runtime needs to ship to the parameter server.
 	 * This is a blocking call, when the call returns, the gradients in @gradBuffer has been staged safely, so that
-	 * following training can overwrite @gradBuffer
-	 * @gradBuffer can be either on CPU or GPU
+	 * following training can overwrite gradBuffer
+	 * When it is weightsBuffer, we implement the easiest model averaging approach
+	 * @pushBuffer can be either on CPU or GPU
 	 */
-	virtual void pushGrad(float* gradBuffer) = 0;
+	virtual void push(float* pushBuffer) = 0;
 
 	/**
-	 * @param weightsBuffer
-	 * push weights, to support model averaging. Added on 2016-09-29
-	 */
-	virtual void pushWeights(float* weightsBuffer) = 0;
-	/**
-	 * @param weightsBuffer, the weights buffer used by learner.
+	 * @param pullBuffer, the weights buffer used by learner.
 	 * @return true if the weightsBuffer is filled with updated weights; false if the weightsBuffer is not re-filled
 	 * This is a blocking call. That is after the call returns, @weightsBuffer contains weights used for the training.
 	 * @weightsBuffer can be either on CPU or GPU.
 	 */
-	virtual bool getWeights(float* weightsBuffer) = 0;
-	/**
-	 * @param weightsBuffer, the weights buffer used by tester
-	 * @param epochID, which epoch tester wants to test. User should call this function with a monotonously increased epochID,
-	 * i.e., the queue runtime system doesn't keep history of the weights in memory.
-	 * @return which epoch's weights have been returned.
-	 */
+	virtual bool pull(float* pullBuffer) = 0;
+
+
 
 
 	/**
@@ -94,10 +87,6 @@ public:
 
 	/*** End of Worker Section ********/
 
-	/*** Tester Section ******/
-	//virtual void registerAsTester() = 0;  // comment out on 2016-11-21, we don't need Gadei to provide tester process
-	//virtual int getWeightsForTesting(float* weightsBuffer, int epochID) = 0; // comment out on 2016-11-21, we don't need Gadei to provide tester process
-	/***** End of Teseter Section ***/
 
 	virtual ~Gadei(){};
 
