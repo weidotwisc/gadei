@@ -42,7 +42,7 @@ void MAVGWorkerProc::init(){
  * @param, weights stored on learner in Torch
  */
 void MAVGWorkerProc::sendWeights(float *weights){
-	CudaUtils::memcpyDevice2Host(gadei_mavg::g_q_buffer[tid], weights, GadeiParams::modelElemNum);
+	CudaUtils::memcpyDevice2Host(gadei_mavg::g_q_buffer[tid], weights, GadeiParams::modelSize);
 }
 
 

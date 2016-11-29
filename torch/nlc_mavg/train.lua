@@ -214,10 +214,14 @@ function train()
 	    if(batches % opt.ci == 0) then
 	       pushTic = torch.tic()
 	       gadei.push(parameters)
+	       print("push ...")
+	       print(parameters[101])
 	       pushTime = pushTime + torch.toc(pushTic)
 	       pushTimes = pushTimes + 1
 	       pullTic = torch.tic()
 	       gadei.pull(parameters)
+	       print("pull ...")
+	       print(parameters[101])
 	       pullTime = pullTime + torch.toc(pullTic)
 	       pullTimes = pullTimes + 1
 	    end
