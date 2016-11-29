@@ -7,16 +7,28 @@
 
 #include "GadeiFactory.h"
 #include "gadei/gadeifine/GadeiFine.h"
+#include "gadei/gadeimodelavg/GadeiModelAvg.h"
 namespace gadei {
 bool GadeiFactory::gadeiParamsInitialized = false;
 Gadei* GadeiFactory::generateGadei(std::string confFile){
 	GadeiParams::initFromFile(confFile);
 	GadeiFactory::gadeiParamsInitialized = true;
-	switch(GadeiParams::optLevel){ // a legacy name carrying from NLCSHM, probably rename it later
-	case LEVEL2:
+	// switch(GadeiParams::optLevel){ // a legacy name carrying from NLCSHM, probably rename it later
+	// case LEVEL2:
+	// 	return new GadeiFine();
+	// default:
+	// 	std::cerr<<"[C++] GadeiParams optLevel "<<GadeiParams::optLevel<<" not implemented yet."<<std::endl;
+	// 	break;
+
+	// }
+
+	switch(GadeiParams::psUpdateRule){ // a legacy name carrying from NLCSHM, probably rename it later
+	case ASGD:
 		return new GadeiFine();
+	case MAVG:
+	  return new GadeiModelAvg();
 	default:
-		std::cerr<<"[C++] GadeiParams optLevel "<<GadeiParams::optLevel<<" not implemented yet."<<std::endl;
+	  std::cerr<<"[C++] GadeiParams ps update rule "<<GadeiParams::psUpdateRule<<" not implemented yet."<<std::endl;
 		break;
 
 	}

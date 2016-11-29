@@ -124,5 +124,27 @@ void MathUtils:: s_vec_add(float *dst, float *src, size_t n){
 
 }
 
+void MathUtils::s_vec_div(float *a, float fac, size_t n){
+	size_t i = 0;
+		size_t unrollEnd = n - n %8;
+#pragma omp parallel for
+		for(i = 0; i < unrollEnd; i+=8){
+				a[i]   /= fac;
+				a[i+1] /= fac;
+				a[i+2] /= fac;
+				a[i+3] /= fac;
+				a[i+4] /= fac;
+				a[i+5] /= fac;
+				a[i+6] /= fac;
+				a[i+7] /= fac;
+		}
+
+		for(i = unrollEnd; i < n; ++i){
+			a[i] /= fac;
+		}
+
+
+}
+
 
 } /* namespace shmnlc */

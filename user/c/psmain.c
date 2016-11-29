@@ -6,6 +6,7 @@
  */
 
 #include <gadei/GadeiC.h>
+#include <stdio.h>
 //#include <utils/GadeiParams.h>
 #define ASGD 0
 #define MAVG 1
@@ -33,6 +34,16 @@ void runASGD(){
 
 // run model averaging
 void runMAVG(){
+  printf("PS running MAVG ... ");
+	// step 1 register to gadei
+	registerAsPS(); // GADEI function
+	fprintf(stdout, "MAVG finished register as PS \n");
+	fflush(stdout);
+	psWorkerBarrier(); // GADEI function
+	// nop
+	psWorkerBarrier();
+	fprintf(stdout, "MAVG is about to enter the main loop \n");
+	fflush(stdout);
 
 	while(!isFinished()){ // Gadei function
 		psWorkerBarrier();// wait for the weights copied in from the learners
@@ -54,7 +65,10 @@ int main(int argc, char **argv){
 			runASGD();
 			break;
 		case MAVG:
-			runMAVG();
+		  fprintf(stdout, "about to run MAVG");
+		  fflush( stdout );
+		        runMAVG();
+			
 			break;
 		default:
 			printf("a ps update rule that has not been implemented. Exit ...");

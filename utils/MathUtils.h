@@ -38,7 +38,7 @@ public:
 
 	static void s_vec_add(float *a, float *b, size_t n);
 
-
+	static void s_vec_div(float *a, float fac, size_t n);
 
 };
 

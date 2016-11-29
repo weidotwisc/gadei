@@ -51,6 +51,7 @@ void MAVGPSProc::avgWeights(){
 		gadei::MathUtils::s_vec_add(gadei_mavg::g_param_ptr, (gadei_mavg::g_q_buffer[i]), gadei::GadeiParams::modelElemNum);
 	}
 
+	gadei::MathUtils::s_vec_div(gadei_mavg::g_param_ptr, 4.0f, gadei::GadeiParams::modelElemNum);
 	// step 3 update global state data (e.g., updateTimes, which epoch and etc)
 	updateTimes++;
 	if(updateTimes / GadeiParams::updateTimesPerEpoch > whichEpoch ){

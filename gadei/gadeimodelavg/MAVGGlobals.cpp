@@ -63,6 +63,7 @@ void createGadeiGlobals(){
 	// step 2 init producer consumer queue for gradients and param buffer
 	std::string g_buffer_name = gadei::GadeiParams::getSHMFieldDir("g_buffer");
 	size_t g_buffer_sz = sizeof(float) * (g_state->numWorker) * gadei::GadeiParams::modelElemNum;
+	gadei::Logger::log(gadei::INFO, "sz of float %d, numWorker %d, modelElemNum %d \n", sizeof(float) , (g_state->numWorker) , gadei::GadeiParams::modelElemNum);
 	gadei::MemUtils::createNamedMmap(g_buffer_name, g_buffer_sz);
 
 

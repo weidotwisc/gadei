@@ -154,11 +154,10 @@ void GadeiParams::parseKVLine(std::string line){
 	}else if(key.compare("psUpdateRule") == 0){
 	   if(value.compare("ASGD") == 0){
 	       GadeiParams::psUpdateRule = ASGD;    
-	   }
-	   else if(value.compare("MAVG") == 0){
-	        GadeiParams::psUpdateRule == MAVG;
+	   }else if(value.compare("MAVG") == 0){
+	        GadeiParams::psUpdateRule = MAVG;
 	   }else{
-	       Logger::log(WARNING, "GadeiParams of key psUpdateRule with an unknown value: ", value.c_str());
+	       Logger::log(WARNING, "GadeiParams of key psUpdateRule with an unknown value: %s", value.c_str());
 	   }
 	}
 	else{

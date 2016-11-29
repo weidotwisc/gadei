@@ -20,7 +20,7 @@ public:
 	/**
 	 * allocate queue buffer and sync-related variables
 	 */
-	void panguMemory() = 0;
+	void panguMemory();
 	/*** end of Launcher Section ***/
 
 	/*********  PS section  **********/
