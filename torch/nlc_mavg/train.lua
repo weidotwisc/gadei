@@ -210,18 +210,25 @@ function train()
             optimMethod(feval, parameters, optimState)
 	    trainTime = trainTime + torch.toc(trainTic)
 	    trainTimes = trainTimes + 1
-            --gradParameters:mul(-opt.learningRate)
+            
 	    if(batches % opt.ci == 0) then
 	       pushTic = torch.tic()
-	       gadei.push(parameters)
-	       print("push ...")
-	       print(parameters[101])
+	       if(opt.gadeiSolver == 'ASGD') then
+		  gradParameters:mul(-opt.learningRate)
+		  gadei.push(gradParameters)
+	       else if(opt.gadeiSolver == 'MAVG') then
+		     gadei.push(parameters)
+	       else
+		  error('unknown gadeiSolver ')
+	       end
+	       -- print("push ...")
+	       -- print(parameters[101])
 	       pushTime = pushTime + torch.toc(pushTic)
 	       pushTimes = pushTimes + 1
 	       pullTic = torch.tic()
 	       gadei.pull(parameters)
-	       print("pull ...")
-	       print(parameters[101])
+	       -- print("pull ...")
+	       -- print(parameters[101])
 	       pullTime = pullTime + torch.toc(pullTic)
 	       pullTimes = pullTimes + 1
 	    end

@@ -1,1 +1,3 @@
 a temporary README.
+
+MUST specify in .conf: numEpochs, totalUpdateTimes, modelSize, psOmpThdNum, lockfree, numWorker, jobID, psUpdateRule

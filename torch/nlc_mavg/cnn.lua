@@ -51,9 +51,12 @@ cmd:option('-usefbcunn', false, 'use fbcunn')
 cmd:option('-usecudnn', true, 'use cudnn')
 cmd:option('-nesterov', false, 'use nesterov')
 cmd:option('-saveMode', 'last', 'last|every')
+-- start of gadei section 
 cmd:option('-gadeiConf', './gadei_nlc.conf', 'gadei configuration file')
 cmd:option('-gadeiLid', 0, 'worker id')
 cmd:option('-ci', 1, 'communication interval')
+cmd:option('-gadeiSolver', 'ASGD', 'solver for gadei: ASGD | MAVG')
+-- end of gadei section
 cmd:text()
 opt = cmd:parse(arg or {})
 print(opt)
