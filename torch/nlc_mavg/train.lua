@@ -211,12 +211,12 @@ function train()
 	    trainTime = trainTime + torch.toc(trainTic)
 	    trainTimes = trainTimes + 1
             
-	    if(batches % opt.ci == 0) then
+	    if(t % opt.gadeiCI == 0) then
 	       pushTic = torch.tic()
 	       if(opt.gadeiSolver == 'ASGD') then
 		  gradParameters:mul(-opt.learningRate)
 		  gadei.push(gradParameters)
-	       else if(opt.gadeiSolver == 'MAVG') then
+	       elseif(opt.gadeiSolver == 'MAVG') then
 		     gadei.push(parameters)
 	       else
 		  error('unknown gadeiSolver ')
