@@ -32,11 +32,26 @@ LIBDIR := lib
 GADEILIB := $(LIBDIR)/libgadei.so
 LUAILIB := $(LIBDIR)/libluai.so
 
+ifdef ARCH
+    arch=$(ARCH)
+else
+    arch=$(shell uname -p)
+    ifeq ($(arch),unknown)
+        arch=$(shell uname -m)
+    endif
+endif
+
 CXX = g++
 CC = gcc
 
 GADEI_CXXFLAGS := $(CXXFLAGS) -std=c++11 -O3 -I$(CUDA_HOME)/include/ -I$(GADEI_HOME) -DNLC_PROFILE  -fopenmp -fpic -shared
 GADEI_LDFLAGS := $(LDFLAGS) -L$(CUDA_HOME)/lib64 -lpthread -lcudart -fopenmp
+
+ifeq ($(arch), ppc64le)
+	# POWER8 LE
+	GADEI_CXXFLAGS := $(GADEI_CXXFLAGS) -DPPC64LE
+endif
+
 
 LUAI_CXXFLAGS := $(CXXFLAGS) -std=c++11 -O3 -DHAS_CUTORCH -I$(CUDA_HOME)/include/ -I$(TORCH_HOME)/include/ -I$(TORCH_HOME)/include/TH -I$(TORCH_HOME)/include/THC -DNLC_PROFILE -I$(GADEI_HOME) -fopenmp -fpic -shared
 LUAI_LDFLAGS := $(LDFLAGS) -L$(TORCH_HOME)/lib -L$(TORCH_HOME)/lib/lua/5.1 -L$(CUDA_HOME)/lib64 -lluaT -lluajit -lluaT  -lTH -ltorch -lnnx -limage  -lluaT  -lTH -ltorch -lnnx -limage -lpthread -lcudart -lcutorch -fopenmp

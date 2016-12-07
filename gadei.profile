@@ -10,7 +10,11 @@ then
      echo "X1 Carbon"
      export TORCH_HOME=/home/wei/torch/install/
      export CUDA_HOME=/usr/local/cuda-8.0/
-
+elif [ x$NLC_PLATFORM == "xt1" ] 
+then
+     echo "t1 POWER cluster"
+     export TORCH_HOME=/opt/DL/torch/
+     export CUDA_HOME=/usr/local/cuda-8.0/
 elif [ x$NLC_PLATFORM == "xdigits" ] 
 then
      echo "digits"

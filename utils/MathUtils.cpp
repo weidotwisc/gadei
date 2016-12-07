@@ -29,8 +29,10 @@ void  MathUtils::s_vec_add_unroll_omp(float *a, float *b, size_t n){
 		}
 }
 
+
 void MathUtils::s_vec_add_sse(float *a, float *b, size_t n){
-	size_t i = 0;
+#ifndef PPC64LE
+  size_t i = 0;
 	size_t loopEnd = n - n%4; // can only pack 4 floats in a register
 	__m128 va, vb, vc;
 	for (auto i=0; i < loopEnd; i+=4) {
@@ -42,10 +44,12 @@ void MathUtils::s_vec_add_sse(float *a, float *b, size_t n){
 	for(i = loopEnd; i < n; ++i){
 		a[i] += b[i];
 	}
+#endif
 }
 
 void MathUtils::s_vec_add_sse_omp(float *a, float *b, size_t n){
-	size_t i = 0;
+#ifndef PPC64LE
+  size_t i = 0;
 	size_t loopEnd = n - n%4; // can only pack 4 floats in a register
 	__m128 va, vb, vc;
 	#pragma omp parallel for
@@ -58,9 +62,11 @@ void MathUtils::s_vec_add_sse_omp(float *a, float *b, size_t n){
 	for(i = loopEnd; i < n; ++i){
 		a[i] += b[i];
 	}
+#endif
 }
 
 void MathUtils::s_vec_add_sse_thd(float *a, float *b, size_t ArrSize){
+  #ifndef PPC64LE
 	int numThreads = GadeiParams::psOmpThdNum;
 	std::vector<std::thread> ts;
 	size_t avgthdRegionSz = ArrSize / numThreads;
@@ -76,10 +82,11 @@ void MathUtils::s_vec_add_sse_thd(float *a, float *b, size_t ArrSize){
 	}
 	for (auto i = 0; i < numThreads; i++)
 		ts[i].join();
+#endif
 }
 
 void MathUtils::s_vec_add_sse_stride(float *a, float *b, size_t strideSize, size_t end){
-
+#ifndef PPC64LE
 	__m128 va, vb, vc;
 	for (auto i=0; i < end; i+=strideSize) {
 		va = _mm_loadu_ps(a+i);
@@ -87,10 +94,12 @@ void MathUtils::s_vec_add_sse_stride(float *a, float *b, size_t strideSize, size
 		vc = _mm_add_ps(va, vb);
 		_mm_storeu_ps(a+i, vc);
 	}
+#endif
 
 }
 
 void MathUtils::s_vec_add_sse_thd_stride(float *a, float *b, size_t arrSize){
+  #ifndef PPC64LE
 	int numThreads = GadeiParams::psOmpThdNum;
 	int sseInstsPerWindow = 4;
 	size_t strideSize = numThreads * sseInstsPerWindow;
@@ -109,6 +118,7 @@ void MathUtils::s_vec_add_sse_thd_stride(float *a, float *b, size_t arrSize){
 	for(size_t j = end; j < arrSize; j++){
 		a[j] += b[j];
 	}
+  #endif
 }
 
 void MathUtils:: s_vec_add(float *dst, float *src, size_t n){

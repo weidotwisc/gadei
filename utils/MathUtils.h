@@ -13,9 +13,11 @@
 #include <thread>
 #include <iostream>
 #include "GadeiParams.h"
+#ifndef PPC64LE
 extern "C" {
 	#include <xmmintrin.h> /* SSE */
 }
+#endif
 namespace gadei {
 
 class MathUtils {
