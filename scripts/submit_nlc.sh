@@ -9,7 +9,7 @@ if [ "$#" -ne 12 ]; then
     exit 1
 fi
 
-
+source ${GADEI_HOME}/gadei.profile
 
 data_dir=$1
 workload=$2
@@ -94,13 +94,13 @@ echo "${GADEI_USER_HOME}/psmain \$conf_file > ./ps.result.stdout 2> ps.result.st
 
 for ((i=1;i<=${l_num};i++)); do
     lid=`echo "$i-1" | bc -l`
-    gpuid=$((i%${gpu_num}+1))
+    gpuid=$((lid%${gpu_num}+1))
 echo "${TORCH_HOME}/bin/th cnn.lua -batchSize ${bs} -type cuda -batchSizeTest ${bsTest} -trainFile ${data_dir}/${workload}_train -testFile ${data_dir}/${workload}_test -validFile ${data_dir}/${workload}_valid -embeddingFile ${data_dir}/embedding -numLabels ${num_labels}  -type cuda -epoch \${num_epoch} -gadeiConf \$conf_file -gadeiLid $lid -gpuID $gpuid -gadeiSolver MAVG -gadeiCI \$ci > lid-0.stdout 2> lid-0.stderr &" >> run.sh
 
 
     
 done
-
+chmod +x run.sh
 
 
 popd
