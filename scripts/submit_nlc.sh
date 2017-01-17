@@ -1,6 +1,6 @@
 # This scripts takes arguments:
 # submit_nlc.sh data_dir workload bs bsTest  num_labels num_epochs param_num_elements num_of_learners num_of_gpus solver_type comm_intvl 
-
+# TODO add the learning rate options
 
 
 # step 1 test if there are the right number of arguments 
@@ -84,12 +84,13 @@ echo "export conf_file=${job_id}.conf" >> ./run.sh
 echo "export num_epoch=${num_epochs}" >> ./run.sh
 echo "export ci=${ci}" >> ./run.sh
 
-# launcher
+#step5.2 launcher
 echo "${GADEI_USER_HOME}/launchermain ${conf_file}" >> ./run.sh
 
-# ps
+#step5.3 ps
 echo "${GADEI_USER_HOME}/psmain ${conf_file} > ./ps.result.stdout 2> ps.result.stderr &" >> ./run.sh
 
+#step 5.4 loop around learners and start each learner
 
 
 
