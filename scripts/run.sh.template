@@ -1,0 +1,11 @@
+#step 1 remove unnessary files 
+rm -fr /tmp/shm/
+mkdir -p /tmp/shm
+rm -fr ./ps.result.txt
+rm -fr ./test.result.txt
+rm -fr *.stderr *.stdout
+export LUA_CPATH="$GADEI_HOME/lib/?.so;$GADEI_HOME/lua/gadei/?.so;"$LUA_CPATH
+export LUA_PATH="$GADEI_HOME/lua/?/init.lua;"$LUA_PATH
+export LD_LIBRARY_PATH="$GADEI_HOME/lib/":$LD_LIBRARY_PATH
+
+

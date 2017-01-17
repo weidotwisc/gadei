@@ -85,13 +85,21 @@ echo "export num_epoch=${num_epochs}" >> ./run.sh
 echo "export ci=${ci}" >> ./run.sh
 
 #step5.2 launcher
-echo "${GADEI_USER_HOME}/launchermain ${conf_file}" >> ./run.sh
+echo "${GADEI_USER_HOME}/launchermain \$conf_file" >> ./run.sh
 
 #step5.3 ps
-echo "${GADEI_USER_HOME}/psmain ${conf_file} > ./ps.result.stdout 2> ps.result.stderr &" >> ./run.sh
+echo "${GADEI_USER_HOME}/psmain \$conf_file > ./ps.result.stdout 2> ps.result.stderr &" >> ./run.sh
 
 #step 5.4 loop around learners and start each learner
 
+for ((i=1;i<=${l_num};i++)); do
+    lid=`echo "$i-1" | bc -l`
+    gpuid=$((i%${gpu_num}+1))
+echo "${TORCH_HOME}/bin/th cnn.lua -batchSize ${bs} -type cuda -batchSizeTest ${bsTest} -trainFile ${data_dir}/${workload}_train -testFile ${data_dir}/${workload}_test -validFile ${data_dir}/${workload}_valid -embeddingFile ${data_dir}/embedding -numLabels ${num_labels}  -type cuda -epoch \${num_epoch} -gadeiConf \$conf_file -gadeiLid $lid -gpuID $gpuid -gadeiSolver MAVG -gadeiCI \$ci > lid-0.stdout 2> lid-0.stderr &" >> run.sh
+
+
+    
+done
 
 
 
