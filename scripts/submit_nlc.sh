@@ -4,8 +4,8 @@
 
 
 # step 1 test if there are the right number of arguments 
-if [ "$#" -ne 11 ]; then
-    echo "Usage: $0 data_dir workload bs bsTest  num_labels num_epochs param_num_elements num_of_learners num_of_gpus solver_type comm_intvl" >&2
+if [ "$#" -ne 12 ]; then
+    echo "Usage: $0 data_dir workload sample_num bs bsTest  num_labels num_epochs param_num_elements num_of_learners num_of_gpus solver_type comm_intvl" >&2
     exit 1
 fi
 
@@ -13,15 +13,16 @@ fi
 
 data_dir=$1
 workload=$2
-bs=$3
-bsTest=$4
-num_labels=$5
-num_epochs=$6
-param_num=$7
-l_num=$8
-gpu_num=$9
-solver_type=${10}
-ci=${11} 
+sample_num=$3
+bs=$4
+bsTest=$5
+num_labels=$6
+num_epochs=$7
+param_num=$8
+l_num=$9
+gpu_num=${10}
+solver_type=${11}
+ci=${12} 
 
 
 #step 2 generate the experiment directory in Workload_SOLVER_E_CI_LX (workload, solver type, epoch, comm interval)
@@ -30,6 +31,68 @@ echo $solver_type
 echo $num_epochs
 echo $ci
 echo $l_num
-work_dir=${workload}_${solver_type}_E${num_epochs}_$ci_L${l_num}
-echo $work_dir
-mkdir -p $work_dir
+job_id=${workload}_${solver_type}_E${num_epochs}_CI${ci}_L${l_num}
+echo ${job_id}
+mkdir -p ${job_id}
+pushd ${job_id}
+timestamp=`date +"%Y-%m-%d-%T"`
+mkdir -p $timestamp
+pushd $timestamp
+
+#step 3 soft link all the lua files
+ln -s $GADEI_HOME/torch/nlc_mavg/*.lua ./
+
+#step 4 generate conf file
+rm -fr tmp.conf
+#step 4.1 put default stuff
+echo "onGPU=1" >> tmp.conf
+echo "testFreq=0" >> tmp.conf
+echo "optLevel=2" >> tmp.conf
+echo "psOmpThdNum=4" >> tmp.conf
+echo "testOnGPU=1" >> tmp.conf
+echo "lockfree=true" >> tmp.conf
+#step 4.2 put job specific stuff
+echo "jobID=${job_id}" >> tmp.conf
+echo "psUpdateRule=${solver_type}" >> tmp.conf
+echo "numWorker=${l_num}" >> tmp.conf
+echo "numEpochs=${num_epochs}" >> tmp.conf
+echo "modelElemNum=${param_num}" >> tmp.conf
+x=`echo "${param_num}*4" | bc -l`
+echo "modelSize=${x}" >> tmp.conf
+if [ x${solver_type} == "xASGD" ]
+then
+    X=`echo "scale=0; ((${sample_num}*${num_epochs})/(${bs}*${ci}) +0.5)/1" | bc -l`
+    echo "totalUpdateTimes=${X}" >> tmp.conf
+elif [ x${solver_type} == "xMAVG" ]
+then
+    X=`echo "scale=0; (${sample_num}*${num_epochs}/(${bs}*${ci}*${l_num}) + 0.5)/1" | bc -l`
+    echo "X:${X}"
+    echo "totalUpdateTimes=${X}" >> tmp.conf
+else
+    echo "Unknown solver type: ${solver_type}"
+    exit 1
+fi
+mv tmp.conf ${job_id}.conf
+
+#step5 generate run.sh
+rm -fr ./run.sh
+
+#step5.1 remove unnessary files 
+yes | cp $GADEI_HOME/scripts/run.sh.template ./run.sh
+
+echo "export conf_file=${job_id}.conf" >> ./run.sh
+echo "export num_epoch=${num_epochs}" >> ./run.sh
+echo "export ci=${ci}" >> ./run.sh
+
+# launcher
+echo "${GADEI_USER_HOME}/launchermain ${conf_file}" >> ./run.sh
+
+# ps
+echo "${GADEI_USER_HOME}/psmain ${conf_file} > ./ps.result.stdout 2> ps.result.stderr &" >> ./run.sh
+
+
+
+
+
+popd
+popd
