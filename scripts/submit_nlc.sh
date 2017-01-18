@@ -61,11 +61,11 @@ x=`echo "${param_num}*4" | bc -l`
 echo "modelSize=${x}" >> tmp.conf
 if [ x${solver_type} == "xASGD" ]
 then
-    X=`echo "scale=0; ((${sample_num}*${num_epochs})/(${bs}*${ci}) +0.5)/1" | bc -l`
+    X=`echo "scale=0;  (${sample_num}/(${bs}*${ci}) +0.5)/1*${num_epochs}" | bc -l` # ceil the update per epoch so that PS won't hang
     echo "totalUpdateTimes=${X}" >> tmp.conf
 elif [ x${solver_type} == "xMAVG" ]
 then
-    X=`echo "scale=0; (${sample_num}*${num_epochs}/(${bs}*${ci}*${l_num}) + 0.5)/1" | bc -l`
+    X=`echo "scale=0; (${sample_num}/(${bs}*${ci}*${l_num}) + 0.5)/1*${num_epochs}" | bc -l` # ceil the update per epoch so that PS won't hang
     echo "X:${X}"
     echo "totalUpdateTimes=${X}" >> tmp.conf
 else
