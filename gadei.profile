@@ -15,6 +15,11 @@ then
      echo "t1 POWER cluster"
      export TORCH_HOME=/opt/DL/torch/
      export CUDA_HOME=/usr/local/cuda-8.0/
+elif [ x$NLC_PLATFORM == "xt3" ] 
+then
+     echo "t3 POWER cluster"
+     export TORCH_HOME=/opt/DL/torch/
+     export CUDA_HOME=/usr/local/cuda-8.0/
 elif [ x$NLC_PLATFORM == "xdigits" ] 
 then
      echo "digits"
