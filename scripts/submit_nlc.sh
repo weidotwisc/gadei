@@ -92,13 +92,16 @@ echo "${GADEI_USER_HOME}/psmain ${job_id}.conf > ./ps.result.stdout 2> ps.result
 for ((i=1;i<=${l_num};i++)); do
     lid=`echo "$i-1" | bc -l`
     gpuid=$((lid%${gpu_num}+1))
-echo "${TORCH_HOME}/bin/th cnn.lua -batchSize ${bs} -type cuda -batchSizeTest ${bsTest} -trainFile ${data_dir}/${workload}_train -testFile ${data_dir}/${workload}_test -validFile ${data_dir}/${workload}_valid -embeddingFile ${data_dir}/embedding -numLabels ${num_labels}  -type cuda -epoch ${num_epochs} -gadeiConf ${job_id}.conf -gadeiLid $lid -gpuID $gpuid -gadeiSolver MAVG -gadeiCI $ci > lid-${lid}.stdout 2> lid-${lid}.stderr &" >> run.sh
-
-
-    
+    if [ "$i" -eq "${l_num}" ]
+    then
+	echo "${TORCH_HOME}/bin/th cnn.lua -batchSize ${bs} -type cuda -batchSizeTest ${bsTest} -trainFile ${data_dir}/${workload}_train -testFile ${data_dir}/${workload}_test -validFile ${data_dir}/${workload}_valid -embeddingFile ${data_dir}/embedding -numLabels ${num_labels}  -type cuda -epoch ${num_epochs} -gadeiConf ${job_id}.conf -gadeiLid $lid -gpuID $gpuid -gadeiSolver ${solver_type} -gadeiCI $ci > lid-${lid}.stdout 2> lid-${lid}.stderr " >> run.sh
+    else
+	echo "${TORCH_HOME}/bin/th cnn.lua -batchSize ${bs} -type cuda -batchSizeTest ${bsTest} -trainFile ${data_dir}/${workload}_train -testFile ${data_dir}/${workload}_test -validFile ${data_dir}/${workload}_valid -embeddingFile ${data_dir}/embedding -numLabels ${num_labels}  -type cuda -epoch ${num_epochs} -gadeiConf ${job_id}.conf -gadeiLid $lid -gpuID $gpuid -gadeiSolver ${solver_type} -gadeiCI $ci > lid-${lid}.stdout 2> lid-${lid}.stderr &" >> run.sh
+    fi
 done
-chmod +x run.sh
 
+chmod +x run.sh
+./run.sh
 
 popd
 popd
