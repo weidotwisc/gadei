@@ -104,6 +104,8 @@ end
 print("####")
 print("default tensor type"  .. torch.getdefaulttensortype())
 torch.setnumthreads(opt.threads)
+opt.seed=opt.gadeiLid
+print("Learner " .. opt.gadeiLid .. " uses seed ".. opt.seed)
 torch.manualSeed(opt.seed)
 math.randomseed(opt.seed)
 mapWordIdx2Vector = torch.Tensor()
