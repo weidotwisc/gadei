@@ -1,3 +1,4 @@
+#!/bin/bash
 # This scripts takes arguments:
 # submit_nlc.sh data_dir workload bs bsTest  num_labels num_epochs param_num_elements num_of_learners num_of_gpus solver_type comm_intvl 
 # TODO add the learning rate options

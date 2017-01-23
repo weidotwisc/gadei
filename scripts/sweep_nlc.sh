@@ -45,7 +45,7 @@ for l in ${L_array[@]}; do
 	param_num_elements=${param_num_map[${workload}]}
 	echo "------" >> ${timestamp}.LOG 
 	echo "submit_nlc.sh ${data_dir} ${workload} ${sample_num} $bs $bsTest  ${num_labels} ${num_epochs} ${param_num_elements} ${l} ${num_of_gpus} ${solver_type} ${ci}" >> ${timestamp}.LOG
-	nohup submit_nlc.sh ${data_dir} ${workload} ${sample_num} $bs $bsTest  ${num_labels} ${num_epochs} ${param_num_elements} ${l} ${num_of_gpus} ${solver_type} ${ci}
+	nohup ${GADEI_HOME}/scripts/submit_nlc.sh ${data_dir} ${workload} ${sample_num} $bs $bsTest  ${num_labels} ${num_epochs} ${param_num_elements} ${l} ${num_of_gpus} ${solver_type} ${ci}
 	sleep 5s
 	killall psmain
 	killall luajit
