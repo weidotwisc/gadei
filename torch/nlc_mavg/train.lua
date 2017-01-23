@@ -241,7 +241,7 @@ function train()
         model:get(1).weight:narrow(1,1,2):fill(0)
 	if(epoch ~= last_epoch ) then
 	   last_epoch = epoch
-	   if(opt.gpuID == 1) then
+	   if(opt.gadeiLid == 1) then
 	      test(validDataTensor, validDataTensor_y, validState)
 	   end
 	end
