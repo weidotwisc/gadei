@@ -64,12 +64,20 @@ then
     X_numerator=`echo "scale=2; ${sample_num}/(${bs}*${ci})" | bc -l`
     echo "X_numerator ${X_numerator}"
     X=`echo "scale=0;  (${X_numerator}+0.5)/1*${num_epochs}" | bc -l` # rounding the update per epoch so that PS won't hang
+    if [ "$X" -lt "${num_epochs}" ]
+    then
+	X=${num_epochs}
+    fi
     echo "totalUpdateTimes=${X}" >> tmp.conf
 elif [ x${solver_type} == "xMAVG" ]
 then
     X_numerator=`echo "scale=2; ${sample_num}/(${bs}*${ci}*${l_num})" | bc -l`
     echo "X_numerator ${X_numerator}"
     X=`echo "scale=0; (${X_numerator}+0.5)/1*${num_epochs}" | bc -l` # rounding the update per epoch so that PS won't hang
+    if [ "$X" -lt "${num_epochs}" ]
+    then
+	X=${num_epochs}
+    fi
     echo "X:${X}"
     echo "totalUpdateTimes=${X}" >> tmp.conf
 else

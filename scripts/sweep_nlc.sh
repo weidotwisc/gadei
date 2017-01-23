@@ -34,7 +34,7 @@ sample_num=${sample_num_map[${workload}]}
 echo "sample_num: ${sample_num}"
 # this script sweeps through grid-search to report ASGD and MAVG performance w/ NLC dataset
 L_array=(16 8 4 2)
-ci_array=(1 2 4 8 16 32 64 128)
+ci_array=(128 64 32 16 8 4 2 1)
 for l in ${L_array[@]}; do
     for ci in ${ci_array[@]}; do
 	sample_num=${sample_num_map[${workload}]}
