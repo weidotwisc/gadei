@@ -18,16 +18,19 @@ rm -fr title.tmp
 num_epochs=${num_epochs_map[${workload}]}
 for ci in ${ci_array[@]}; do
     for l in ${L_array[@]}; do
-	echo "ci${ci}_l${l}" >> title.tmp
+	
 	job_id=${workload}_${solver_type}_E${num_epochs}_CI${ci}_L${l} # compatible with submit_nlc.sh
-	pushd ${job_id}
-	newest_dir=$(ls -td ./*/| head -1) # find the newest directory, */ means only search for directories
-	pushd ${newest_dir}
-	rm -fr ./acc.LOG
-	grep "Acc" lid-0.stdout | cut -d':' -f2 | cut -d',' -f1 > ./acc.LOG
-	popd
-	popd
-	echo "./${job_id}/${newest_dir}/acc.LOG" >> acc.LOG.files
+	if [ -d "${job_id}" ]; then
+	    echo "ci${ci}_l${l}" >> title.tmp
+	    pushd ${job_id}
+	    newest_dir=$(ls -td ./*/| head -1) # find the newest directory, */ means only search for directories
+	    pushd ${newest_dir}
+	    rm -fr ./acc.LOG
+	    grep "Acc" lid-0.stdout | cut -d':' -f2 | cut -d',' -f1 > ./acc.LOG
+	    popd
+	    popd
+	    echo "./${job_id}/${newest_dir}/acc.LOG" >> acc.LOG.files
+	fi
     done
 done
 rm -fr title.LOG
