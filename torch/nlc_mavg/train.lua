@@ -156,7 +156,8 @@ function cleanMemForRuntime()
    collectgarbage()
    collectgarbage()
 end
-
+loss = 0
+lossQuantity=0
 last_epoch = 1
 function train()
     epoch = epoch or 1
@@ -183,6 +184,8 @@ function train()
             local f = 0
             local output = model:forward(input)
             f = criterion:forward(output, target)
+            loss = loss + f
+            lossQuantity = lossQuantity + 1
             local df_do = criterion:backward(output, target)
             model:backward(input, df_do) 
             --cutorch.synchronize()
@@ -206,7 +209,7 @@ function train()
         else
 --            a,b = model:parameters()
          --   print('a ' .. a[1][1][1]);
-	   trainTic = torch.tic()
+	    trainTic = torch.tic()
             optimMethod(feval, parameters, optimState)
 	    trainTime = trainTime + torch.toc(trainTic)
 	    trainTimes = trainTimes + 1
@@ -243,6 +246,9 @@ function train()
 	   last_epoch = epoch
 	   if(opt.gadeiLid == 0) then
 	      test(validDataTensor, validDataTensor_y, validState)
+              print("\n==> avg loss for 1 epoch = " .. tostring(loss/lossQuantity) )
+              loss=0
+              lossQuantity=0
 	   end
 	end
 
@@ -251,7 +257,6 @@ function train()
 	   return
 	end
     end
-
     time = sys.clock() - time
     print("\n==> time for 1 epoch = " .. (time) .. ' seconds')
 end
