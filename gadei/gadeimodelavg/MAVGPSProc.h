@@ -34,6 +34,9 @@ public:
 	int getWhichEpoch(); // added on 2016-07-16
 
 	void avgWeights();
+	void conciousAvgWeights(); // added on 2017-01-27, use formula
+                                   // W'= w_1+w_2+...w_n - (n-1)*W, w_k is weights from k-th learner
+                                   // W is the weights on server, W' is the new weights 
 	virtual ~MAVGPSProc();
 private:
 	int workerNum;

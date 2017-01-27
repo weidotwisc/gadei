@@ -69,8 +69,8 @@ void GadeiModelAvg::registerAsPS(){
  * when this method is called, we must ensure that no datarace can occur
  */
 void GadeiModelAvg::consumeOneWeight(){
-	ps->avgWeights();
-
+  //ps->avgWeights();
+  ps->conciousAvgWeights(); // added on 2017-01-27, to use concious model averaging.
 }
 
 bool GadeiModelAvg::isFinished(){

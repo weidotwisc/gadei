@@ -156,5 +156,27 @@ void MathUtils::s_vec_div(float *a, float fac, size_t n){
 
 }
 
+void MathUtils::s_vec_mul(float *a, float multiplier, size_t n){
+	size_t i = 0;
+		size_t unrollEnd = n - n %8;
+#pragma omp parallel for
+		for(i = 0; i < unrollEnd; i+=8){
+				a[i]   *= multiplier;
+				a[i+1] *= multiplier;
+				a[i+2] *= multiplier;
+				a[i+3] *= multiplier;
+				a[i+4] *= multiplier;
+				a[i+5] *= multiplier;
+				a[i+6] *= multiplier;
+				a[i+7] *= multiplier;
+		}
+
+		for(i = unrollEnd; i < n; ++i){
+			a[i] *= multiplier;
+		}
+
+
+}
+
 
 } /* namespace shmnlc */

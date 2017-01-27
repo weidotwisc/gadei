@@ -42,6 +42,8 @@ public:
 
 	static void s_vec_div(float *a, float fac, size_t n);
 
+	static void s_vec_mul(float *a, float fac, size_t n);
+
 };
 
 
