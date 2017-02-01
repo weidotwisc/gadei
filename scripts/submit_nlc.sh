@@ -70,7 +70,7 @@ then
 	X=${num_epochs}
     fi
     echo "totalUpdateTimes=${X}" >> tmp.conf
-elif [ x${solver_type} == "xMAVG" ]
+elif [[ x${solver_type} == "xMAVG" || x${solver_type} == "xCMAVG" ]]
 then
     X_numerator=`echo "scale=2; ${sample_num}/(${bs}*${ci}*${l_num})" | bc -l`
     echo "X_numerator ${X_numerator}"

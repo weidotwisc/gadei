@@ -10,7 +10,7 @@
 
 #define ASGD 0
 #define MAVG 1
-
+#define CMAVG 2
 
 
 #endif /* COMMONS_H_ */

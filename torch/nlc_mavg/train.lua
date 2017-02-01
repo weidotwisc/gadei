@@ -219,7 +219,7 @@ function train()
 	       if(opt.gadeiSolver == 'ASGD') then
 		  gradParameters:mul(-opt.learningRate)
 		  gadei.push(gradParameters)
-	       elseif(opt.gadeiSolver == 'MAVG') then
+	       elseif(opt.gadeiSolver == 'MAVG' or opt.gadeiSolver == 'CMAVG') then
 		     gadei.push(parameters)
 	       else
 		  error('unknown gadeiSolver ')

@@ -69,8 +69,18 @@ void GadeiModelAvg::registerAsPS(){
  * when this method is called, we must ensure that no datarace can occur
  */
 void GadeiModelAvg::consumeOneWeight(){
-  //ps->avgWeights();
-  ps->conciousAvgWeights(); // added on 2017-01-27, to use concious model averaging.
+	switch(GadeiParams::psUpdateRule){
+	case MAVG:
+		ps->avgWeights();
+		break;
+	case CMAVG:
+		ps->conciousAvgWeights();
+		break;
+	default:
+		Logger::log(FATAL, "non supported model averaging rule!");
+		break;
+	}
+
 }
 
 bool GadeiModelAvg::isFinished(){
