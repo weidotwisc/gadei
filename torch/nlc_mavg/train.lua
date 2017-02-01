@@ -288,6 +288,7 @@ function test(inputDataTensor, inputTarget, state)
     local currAccuracy = correct/(inputDataTensor:size()[1])
     if currAccuracy > state.bestAccuracy then state.bestAccuracy = currAccuracy; state.bestEpoch = epoch end
     print(string.format("Epoch %s Accuracy: %s, best Accuracy: %s on epoch %s at time %s", epoch, currAccuracy, state.bestAccuracy, state.bestEpoch, sys.toc() ))
+    print(string.format("Epoch %s Error: %s, lowest Error: %s on epoch %s at time %s", epoch, 1-currAccuracy, 1-state.bestAccuracy, state.bestEpoch, sys.toc() ))
 end
 
 
