@@ -10,6 +10,7 @@
 //#include <utils/GadeiParams.h>
 #define ASGD 0
 #define MAVG 1
+#define CMAVG 2
 //#include <luai/cintf/PSLuaIC.h>
 void runASGD(){
 	// step 1 register to gadei

@@ -10,7 +10,7 @@ export LD_LIBRARY_PATH="$GADEI_HOME/lib/":$LD_LIBRARY_PATH
 #export conf_file=/raid/weiz/gadei_ibm/gadei/gadeimodelavg/jewel_mavg.conf
 export conf_file=./jewel_mavg_E200.conf
 export num_epoch=200
-export ci=10
+export ci=100
 # launcher
 $GADEI_USER_HOME/launchermain $conf_file
 
