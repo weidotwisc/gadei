@@ -181,7 +181,7 @@ function train()
     end
     if(opt.gadei_solver == 'ASGD') then
        mysgd(feval, parameters, optimState)
-    else if(opt.gadei_solver == 'MAVG' or opt.gadei_solver == "CMAVG") then
+    elseif(opt.gadei_solver == 'MAVG' or opt.gadei_solver == "CMAVG") then
        optim.sgd(feval, parameters, optimState)
        gadei.push(parameters)
     end
