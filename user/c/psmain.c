@@ -70,6 +70,13 @@ int main(int argc, char **argv){
 		        runMAVG();
 			
 			break;
+		case CMAVG:
+		  fprintf(stdout, "about to run CMAVG");
+		  fflush( stdout );
+		        runMAVG();
+			
+			break;
+		
 		default:
 			printf("a ps update rule that has not been implemented. Exit ...");
 			break;
