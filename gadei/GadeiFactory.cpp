@@ -25,7 +25,8 @@ Gadei* GadeiFactory::generateGadei(std::string confFile){
 	switch(GadeiParams::psUpdateRule){ // a legacy name carrying from NLCSHM, probably rename it later
 	case ASGD:
 		return new GadeiFine();
-	case MAVG:
+	case MAVG: /*fall through MAVG and CMAVG use the same Gadei instance*/
+	case CMAVG:
 	  return new GadeiModelAvg();
 	default:
 	  std::cerr<<"[C++] GadeiParams ps update rule "<<GadeiParams::psUpdateRule<<" not implemented yet."<<std::endl;
