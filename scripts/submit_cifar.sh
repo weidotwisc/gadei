@@ -13,6 +13,7 @@ fi
 source ${GADEI_HOME}/gadei.profile
 workload="cifar"
 param_num=14991946 # fixed for CIFAR vgg
+sample_num=50000 # fixed for CIFAR dataset
 data_dir=$1
 bs=$2
 num_epochs=$3
