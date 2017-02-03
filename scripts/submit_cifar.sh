@@ -38,8 +38,8 @@ mkdir -p $timestamp
 pushd $timestamp
 
 #step 3 soft link all the lua files and link the provider.t7 file
-ln -s $GADEI_HOME/torch/cifar_mavg/*.lua ./
-ln -s $GADEI_HOME/torch/cifar_mavg/models ./
+ln -s $GADEI_HOME/torch/cifar_mavg.torch/*.lua ./
+ln -s $GADEI_HOME/torch/cifar_mavg.torch/models ./
 ln -s ${data_dir}/provider.t7
 
 #step 4 generate conf file
@@ -106,9 +106,9 @@ for ((i=1;i<=${l_num};i++)); do
     gpuid=$((lid%${gpu_num}+1))
     if [ "$i" -eq "${l_num}" ]
     then # last learner
-	echo "${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize 128 --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./{job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} > lid-{lid}.stdout) &> lid-{lid}.stderr" >> run.sh
+	echo "${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize 128 --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
     else
-	echo  "${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize 128 --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./{job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} > lid-{lid}.stdout) &> lid-{lid}.stderr &">> run.sh
+	echo  "${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize 128 --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
     fi
 done
 
