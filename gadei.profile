@@ -13,7 +13,8 @@ then
 elif [ x$NLC_PLATFORM == "xt1" ] 
 then
      echo "t1 POWER cluster"
-     export TORCH_HOME=/opt/DL/torch/
+     #export TORCH_HOME=/opt/DL/torch/
+     export TORCH_HOME=/home/mfeng/torch/install
      export CUDA_HOME=/usr/local/cuda-8.0/
 elif [ x$NLC_PLATFORM == "xt3" ] 
 then
