@@ -3,10 +3,25 @@
 # submit_nlc.sh data_dir workload bs bsTest  num_labels num_epochs param_num_elements num_of_learners num_of_gpus solver_type comm_intvl 
 # TODO add the learning rate options
 
+# step 1 build all the maps
+# step 1.1 sample_num map
+declare -A sample_num_map=(["jewel"]=2459 ["welltok"]=7001 ["age"]=68000 ["yelp"]=500000)
+# step 1.2 bs map
+declare -A bs_map=(["jewel"]=2 ["welltok"]=2 ["age"]=4 ["yelp"]=32)
+# step 1.3 bsTest_map
+declare -A bsTest_map=(["jewel"]=32 ["welltok"]=32 ["age"]=32 ["yelp"]=32)
+# step 1.4 num_labels map
+declare -A num_labels_map=(["jewel"]=311 ["welltok"]=3595 ["age"]=5 ["yelp"]=32)
+# step 1.5 num_epochs map
+declare -A num_epochs_map=(["jewel"]=200 ["welltok"]=200 ["age"]=200 ["yelp"]=20)
+# step 1.6 param_num map , note we use default filter size, which is 1000 for age; had we use 4000 filter size, the #elements would have been 18215405
+declare -A param_num_map=(["jewel"]=1923711 ["welltok"]=5179395 ["age"]=14012405 ["yelp"]=24650105)
+
+
 
 # step 1 test if there are the right number of arguments 
-if [ "$#" -ne 12 ]; then
-    echo "Usage: $0 data_dir workload sample_num bs bsTest  num_labels num_epochs param_num_elements num_of_learners num_of_gpus solver_type comm_intvl" >&2
+if [ "$#" -ne 6 ]; then
+    echo "Usage: $0 data_dir workload num_of_learners num_of_gpus solver_type comm_intvl" >&2
     exit 1
 fi
 
@@ -14,16 +29,16 @@ source ${GADEI_HOME}/gadei.profile
 
 data_dir=$1
 workload=$2
-sample_num=$3
-bs=$4
-bsTest=$5
-num_labels=$6
-num_epochs=$7
-param_num=$8
-l_num=$9
-gpu_num=${10}
-solver_type=${11}
-ci=${12} 
+sample_num=${sample_num_map[${workload}]}
+bs=${bs_map[${workload}]}
+bsTest=${bsTest_map[${workload}]}
+num_labels=${num_labels_map[${workload}]}
+num_epochs=${num_epochs_map[${workload}]}
+param_num=${param_num_map[${workload}]}
+l_num=$3
+gpu_num=$4
+solver_type=$5
+ci=$6 
 
 
 #step 2 generate the experiment directory in Workload_SOLVER_E_CI_LX (workload, solver type, epoch, comm interval)
