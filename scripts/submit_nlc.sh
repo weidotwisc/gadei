@@ -106,7 +106,7 @@ mv tmp.conf ${job_id}.conf
 rm -fr ./run.sh
 
 #step5.1 remove unnessary files 
-yes | cp $GADEI_HOME/scripts/run.sh.template ./run.sh
+sed -e "s/jobid/${job_id}/g" $GADEI_HOME/scripts/run.sh.template > ./run.sh
 
 
 #step5.2 launcher
