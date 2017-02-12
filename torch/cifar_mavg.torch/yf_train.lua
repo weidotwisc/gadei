@@ -141,6 +141,9 @@ pushTime = 0
 pushTimes = 0
 pushTic = nil
 
+loss = 0
+lossQuantity=0
+
 --print("PLATIMUM [yf_train] after barrier param[101] gradparams[101]", parameters[101], gradParameters[101])
 local_epoch = gadei.get_which_epoch()
 epoch = local_epoch
@@ -171,6 +174,8 @@ function train()
       
       local outputs = model:forward(inputs)
       local f = criterion:forward(outputs, targets)
+      loss = loss + f
+      lossQuantity = lossQuantity + 1
       local df_do = criterion:backward(outputs, targets)
       model:backward(inputs, df_do)
 
@@ -182,18 +187,21 @@ function train()
     if(opt.gadei_solver == 'ASGD') then
        mysgd(feval, parameters, optimState)
     elseif(opt.gadei_solver == 'MAVG' or opt.gadei_solver == "CMAVG") then
-       print(" ---- ")
-       print("yf_train before optim.sgd param[101], ", parameters[101])
+       trainTic = torch.tic()
        optim.sgd(feval, parameters, optimState)
-       print("yf_train after optim.sgd param[101], ", parameters[101])
+       trainTime = trainTime + torch.toc(trainTic)
+       trainTimes = trainTimes + 1
+       pushTic = torch.tic()
        gadei.push(parameters)
+       pushTime = pushTime + torch.toc(pushTic)
+       pushTimes = pushTimes + 1
     end
     pullTic = torch.tic()
     local gotNewWeights = gadei.pull(parameters)
     while(gotNewWeights == 0) do
        gotNewWeights = gadei.pull(parameters)
     end
-    print("yf_train after gadei pull param[101], ", parameters[101])
+    --print("yf_train after gadei pull param[101], ", parameters[101])
     pullTime = pullTime + torch.toc(pullTic)
     pullTimes = pullTimes + 1  
 
@@ -211,6 +219,9 @@ function train()
 	  model:evaluate()
 	  test()
 	  model:training()
+	  print("\n avg loss for 1 epoch = " .. tostring(loss/lossQuantity) )
+          loss=0
+          lossQuantity=0
        end
     end
     if(epoch > opt.max_epoch) then
