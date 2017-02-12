@@ -182,7 +182,10 @@ function train()
     if(opt.gadei_solver == 'ASGD') then
        mysgd(feval, parameters, optimState)
     elseif(opt.gadei_solver == 'MAVG' or opt.gadei_solver == "CMAVG") then
+       print(" ---- ")
+       print("yf_train before optim.sgd param[101], ", parameters[101])
        optim.sgd(feval, parameters, optimState)
+       print("yf_train after optim.sgd param[101], ", parameters[101])
        gadei.push(parameters)
     end
     pullTic = torch.tic()
@@ -190,6 +193,7 @@ function train()
     while(gotNewWeights == 0) do
        gotNewWeights = gadei.pull(parameters)
     end
+    print("yf_train after gadei pull param[101], ", parameters[101])
     pullTime = pullTime + torch.toc(pullTic)
     pullTimes = pullTimes + 1  
 
