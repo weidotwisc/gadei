@@ -5,10 +5,11 @@
 
 
 # step 1 test if there are the right number of arguments 
-if [ "$#" -ne 7 ]; then
-    echo "Usage: $0 data_dir bs num_epochs num_of_learners num_of_gpus solver_type comm_intvl" >&2
+if [[ "$#" -ne 7 && "$#" -ne 8 ]]; then
+    echo "Usage: $0 data_dir bs num_epochs num_of_learners num_of_gpus solver_type comm_intvl (gpu_offset)" >&2
     exit 1
 fi
+
 
 source ${GADEI_HOME}/gadei.profile
 workload="cifar"
@@ -21,8 +22,12 @@ l_num=$4
 gpu_num=$5
 solver_type=$6
 ci=$7
-
-
+gpu_offset=0
+if [ "$#" -eq 8 ] 
+then
+    gpu_offset=$8
+fi
+echo "gpu_offset: ${gpu_offset}"
 #step 2 generate the experiment directory in Workload_SOLVER_E_CI_LX (workload, solver type, epoch, comm interval)
 echo $workload
 echo $solver_type
@@ -104,7 +109,7 @@ echo "${GADEI_USER_HOME}/psmain ${job_id}.conf > ./ps.result.stdout 2> ps.result
 
 for ((i=1;i<=${l_num};i++)); do
     lid=`echo "$i-1" | bc -l`
-    gpuid=$((lid%${gpu_num}+1))
+    gpuid=$(((lid+${gpu_offset})%${gpu_num}+1))
     if [ "$i" -eq "${l_num}" ]
     then # last learner
 	echo "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize 128 --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
