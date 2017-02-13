@@ -56,6 +56,7 @@ cmd:option('-gadeiConf', './gadei_nlc.conf', 'gadei configuration file')
 cmd:option('-gadeiLid', 0, 'worker id')
 cmd:option('-gadeiCI', 1, 'communication interval')
 cmd:option('-gadeiSolver', 'ASGD', 'solver for gadei: ASGD | MAVG | CMAVG')
+cmd:option('-mul', 1.0, 'learning rate multiplier')
 -- end of gadei section
 cmd:text()
 opt = cmd:parse(arg or {})
@@ -63,6 +64,8 @@ print(opt)
 --opt.rundir = cmd:string('experiment', opt, {dir=true})
 --paths.mkdir(opt.rundir)
 --cmd:log(opt.rundir .. '/log', params)
+
+opt.learningRate = opt.learningRate * opt.mul -- added on 2017-02-13
 
 if opt.usefbcunn == false then
   fbok = false
