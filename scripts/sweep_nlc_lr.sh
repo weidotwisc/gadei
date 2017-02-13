@@ -19,7 +19,7 @@ echo "START" >> ${timestamp}.LOG
 # this script sweeps through grid-search to report ASGD and MAVG performance w/ NLC dataset
 L_array=(16 8 4 2)
 #ci_array=(128 64 32 16 8 4 2 1)
-ci_array=(10)
+ci_array=(1,10)
 mul_array=(4,16,64)
 for l in ${L_array[@]}; do
     for mul in ${mul_array[@]}; do
