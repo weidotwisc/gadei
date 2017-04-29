@@ -26,6 +26,11 @@ then
      echo "digits"
      export TORCH_HOME=/home/minwei/torch/install/
      export CUDA_HOME=/usr/local/cuda-8.0/
+elif [ x$NLC_PLATFORM == "xdyce" ] 
+then
+     echo "dyce"
+     export TORCH_HOME=/mnt/nfs/nfsshare/user_homes/weiz/torch/install/
+     export CUDA_HOME=/usr/local/cuda-8.0/
 elif [ x$NLC_PLATFORM == "xbluej" ] 
 then
      echo "bluej"
