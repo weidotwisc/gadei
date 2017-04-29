@@ -25,7 +25,7 @@ elif [ x$NLC_PLATFORM == "xdigits" ]
 then
      echo "digits"
      export TORCH_HOME=/home/minwei/torch/install/
-     export CUDA_HOME=/usr/local/cuda-7.5/
+     export CUDA_HOME=/usr/local/cuda-8.0/
 elif [ x$NLC_PLATFORM == "xbluej" ] 
 then
      echo "bluej"
