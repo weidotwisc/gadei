@@ -5,11 +5,11 @@
  *      Author: wei
  */
 
-#ifndef GadeiP2P_GadeiP2P_H_
-#define GadeiP2P_GadeiP2P_H_
+#ifndef GADEIP2P_H_
+#define GADEIP2P_H_
 #include "gadei/Gadei.h"
-#include "MAVGPSProc.h"
-#include "MAVGWorkerProc.h"
+#include "P2PPSProc.h"
+#include "P2PWorkerProc.h"
 namespace gadei {
 
 class GadeiP2P : public Gadei{
@@ -89,8 +89,8 @@ public:
 	
 	virtual ~GadeiP2P();
 private:
-    MAVGPSProc *ps;
-	MAVGWorkerProc *worker;
+    P2PPSProc *ps;
+	P2PWorkerProc *worker;
 };
 
 } /* namespace gadei */

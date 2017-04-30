@@ -15,7 +15,7 @@
 #include "cuda/CudaUtils.h"
 #include "P2PPSProc.h"
 
-#include "MAVGGlobals.h"
+#include "P2PGlobals.h"
 #include "utils/MathUtils.h"
 #include "utils/MemUtils.h"
 #include "utils/Logger.h"
@@ -44,22 +44,22 @@ P2PPSProc::P2PPSProc(int workNum) :
 
 void P2PPSProc::avgWeights(){
 	// step 1 memset g_param_ptr 0
-	memset(gadei_mavg::g_param_ptr, 0, gadei::GadeiParams::modelSize);
+	memset(gadei_p2p::g_param_ptr, 0, gadei::GadeiParams::modelSize);
 
 	// step 2
 	for(size_t i = 0; i < workerNum; ++i){
-		gadei::MathUtils::s_vec_add(gadei_mavg::g_param_ptr, (gadei_mavg::g_q_buffer[i]), gadei::GadeiParams::modelElemNum);
+		gadei::MathUtils::s_vec_add(gadei_p2p::g_param_ptr, (gadei_p2p::g_q_buffer[i]), gadei::GadeiParams::modelElemNum);
 	}
 
-	gadei::MathUtils::s_vec_div(gadei_mavg::g_param_ptr, (float) workerNum, gadei::GadeiParams::modelElemNum);
-	//gadei::Logger::log(gadei::INFO, "g_param_ptr[100] %f \n", gadei_mavg::g_param_ptr[100]);
+	gadei::MathUtils::s_vec_div(gadei_p2p::g_param_ptr, (float) workerNum, gadei::GadeiParams::modelElemNum);
+	//gadei::Logger::log(gadei::INFO, "g_param_ptr[100] %f \n", gadei_p2p::g_param_ptr[100]);
 	// step 3 update global state data (e.g., updateTimes, which epoch and etc)
 	updateTimes++;
 	if(updateTimes / GadeiParams::updateTimesPerEpoch > whichEpoch ){
 		whichEpoch++;
-		gadei_mavg::g_state->whichEpoch = whichEpoch;
+		gadei_p2p::g_state->whichEpoch = whichEpoch;
 		if(whichEpoch > GadeiParams::numEpochs){
-			gadei_mavg::g_state->g_finished = true;
+			gadei_p2p::g_state->g_finished = true;
 		}
 	}
 }
@@ -70,23 +70,23 @@ void P2PPSProc::avgWeights(){
 void P2PPSProc::conciousAvgWeights(){
   	// step 1 memset g_param_ptr 0
   float mul = -1.0f*(workerNum-1);
-  gadei::MathUtils::s_vec_mul(gadei_mavg::g_param_ptr, mul, gadei::GadeiParams::modelElemNum);
+  gadei::MathUtils::s_vec_mul(gadei_p2p::g_param_ptr, mul, gadei::GadeiParams::modelElemNum);
 	
 
 	// step 2
 	for(size_t i = 0; i < workerNum; ++i){
-		gadei::MathUtils::s_vec_add(gadei_mavg::g_param_ptr, (gadei_mavg::g_q_buffer[i]), gadei::GadeiParams::modelElemNum);
+		gadei::MathUtils::s_vec_add(gadei_p2p::g_param_ptr, (gadei_p2p::g_q_buffer[i]), gadei::GadeiParams::modelElemNum);
 	}
 
 	
-	//gadei::Logger::log(gadei::INFO, "g_param_ptr[100] %f \n", gadei_mavg::g_param_ptr[100]);
+	//gadei::Logger::log(gadei::INFO, "g_param_ptr[100] %f \n", gadei_p2p::g_param_ptr[100]);
 	// step 3 update global state data (e.g., updateTimes, which epoch and etc)
 	updateTimes++;
 	if(updateTimes / GadeiParams::updateTimesPerEpoch > whichEpoch ){
 		whichEpoch++;
-		gadei_mavg::g_state->whichEpoch = whichEpoch;
+		gadei_p2p::g_state->whichEpoch = whichEpoch;
 		if(whichEpoch > GadeiParams::numEpochs){
-			gadei_mavg::g_state->g_finished = true;
+			gadei_p2p::g_state->g_finished = true;
 		}
 	}
 

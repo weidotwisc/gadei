@@ -8,11 +8,11 @@
 #include "GadeiP2P.h"
 #include "utils/Logger.h"
 #include "utils/MemUtils.h"
-#include "MAVGGlobals.h"
+#include "P2PGlobals.h"
 #include <string.h>
 #include <assert.h>
 
-#include "MAVGGlobals.h"
+#include "P2PGlobals.h"
 namespace gadei {
 
 GadeiP2P::GadeiP2P() {
@@ -23,7 +23,7 @@ GadeiP2P::GadeiP2P() {
 void GadeiP2P::panguMemory() {
     g_role = LAUNCHER;
 	assert(g_role == LAUNCHER);
-	gadei_mavg::createGadeiGlobals();
+	gadei_p2p::createGadeiGlobals();
 }
 /*** END of Launcher process ***/ 
 
@@ -32,11 +32,11 @@ void GadeiP2P::panguMemory() {
 
 void GadeiP2P::copyOutParams(float *src){
     if(g_role == PS_ROLE){
-    	Logger::log(INFO, "Initialized weights from PS on CPU, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_mavg::g_param_ptr, (void*)src, GadeiParams::modelSize);
-    	MemUtils::memcpyNLC((void*)gadei_mavg::g_param_ptr, false, (void*)src, false, GadeiParams::modelSize);
+    	Logger::log(INFO, "Initialized weights from PS on CPU, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_p2p::g_param_ptr, (void*)src, GadeiParams::modelSize);
+    	MemUtils::memcpyNLC((void*)gadei_p2p::g_param_ptr, false, (void*)src, false, GadeiParams::modelSize);
     }else if (g_role == WORKER){
-    	Logger::log(INFO, "Initialized weights from Worker, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_mavg::g_param_ptr, (void*)src, GadeiParams::modelSize);
-    	MemUtils::memcpyNLC((void*)gadei_mavg::g_param_ptr, false, (void*)src, GadeiParams::onGPU, GadeiParams::modelSize);
+    	Logger::log(INFO, "Initialized weights from Worker, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_p2p::g_param_ptr, (void*)src, GadeiParams::modelSize);
+    	MemUtils::memcpyNLC((void*)gadei_p2p::g_param_ptr, false, (void*)src, GadeiParams::onGPU, GadeiParams::modelSize);
     }else{
     	Logger::log(FATAL, "copyOutParams MUST be used by either PS or WORKER.");
     }
@@ -45,7 +45,7 @@ void GadeiP2P::copyOutParams(float *src){
 
 void GadeiP2P::psWorkerBarrier(){
   Logger::log(DEBUG, " about to barrier");
-  pthread_barrier_wait(&(gadei_mavg::g_state->barrier)); // added on 2016-06-21
+  pthread_barrier_wait(&(gadei_p2p::g_state->barrier)); // added on 2016-06-21
   Logger::log(DEBUG, "finished barrier");
 
 }
@@ -58,10 +58,10 @@ void GadeiP2P::psWorkerBarrier(){
 void GadeiP2P::registerAsPS(){
 	g_role = PS_ROLE;
 	assert(g_role == PS_ROLE);
-	gadei_mavg::registerGadeiGlobals();
-	gadei_mavg::printGadeiGlobals();
+	gadei_p2p::registerGadeiGlobals();
+	gadei_p2p::printGadeiGlobals();
 	
-	ps = new MAVGPSProc(GadeiParams::numWorker);
+	ps = new P2PPSProc(GadeiParams::numWorker);
 }
 
 /**
@@ -70,11 +70,8 @@ void GadeiP2P::registerAsPS(){
  */
 void GadeiP2P::consumeOneWeight(){
 	switch(GadeiParams::psUpdateRule){
-	case MAVG:
+	case P2P:
 		ps->avgWeights();
-		break;
-	case CMAVG:
-		ps->conciousAvgWeights();
 		break;
 	default:
 		Logger::log(FATAL, "non supported model averaging rule!");
@@ -84,11 +81,11 @@ void GadeiP2P::consumeOneWeight(){
 }
 
 bool GadeiP2P::isFinished(){
-		 return gadei_mavg::g_state->g_finished;
+		 return gadei_p2p::g_state->g_finished;
 }
 
 int GadeiP2P::getWhichEpoch(){
-	return gadei_mavg::g_state->whichEpoch;
+	return gadei_p2p::g_state->whichEpoch;
 }
 
 /*** END of PS ***/
@@ -110,17 +107,17 @@ void GadeiP2P::consumeOneGradient() {
 void GadeiP2P::registerAsALearner(int workerID){
 	g_role = WORKER;
 	assert(g_role == WORKER);
-	gadei_mavg::registerGadeiGlobals();
-	gadei_mavg::printGadeiGlobals();
+	gadei_p2p::registerGadeiGlobals();
+	gadei_p2p::printGadeiGlobals();
 	
-	worker = new MAVGWorkerProc(workerID);
+	worker = new P2PWorkerProc(workerID);
 	worker->init(); // init GPU memory and start push/pull thds
 	
 }
 
 void GadeiP2P::copyInParams(float *dst){
 	if(g_role == WORKER){
-		MemUtils::memcpyNLC((void*)dst, GadeiParams::onGPU, (void*)gadei_mavg::g_param_ptr, false, GadeiParams::modelSize);
+		MemUtils::memcpyNLC((void*)dst, GadeiParams::onGPU, (void*)gadei_p2p::g_param_ptr, false, GadeiParams::modelSize);
 	}
 }
 
