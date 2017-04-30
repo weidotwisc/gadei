@@ -21,6 +21,9 @@ GADEIMAVG_SRC := ./gadei/gadeimodelavg/GadeiModelAvg.cpp ./gadei/gadeimodelavg/M
 GADEIMAVG_OBJS := $(GADEIMAVG_SRC:%.cpp=%.o)
 
 
+GADEIP2P_SRC := ./gadei/gadeip2p/GadeiP2P.cpp ./gadei/gadeip2p/P2PGlobals.cpp ./gadei/gadeip2p/P2PPSProc.cpp ./gadei/gadeip2p/P2PWorkerProc.cpp
+GADEIP2P_OBJS := $(GADEIP2P_SRC:%.cpp=%.o)
+
 GADEI_TESTER_SRC := ./gadei/tester/TesterGlobals.cpp ./gadei/tester/TestProc.cpp
 GADEI_TESTER_OBJS := $(GADEI_TESTER_SRC:%.cpp=%.o)
 
@@ -100,6 +103,9 @@ endif
 	
 ./gadei/gadeimodelavg/%.o: ./gadei/gadeimodelavg/%.cpp
 	$(CXX) $(GADEI_CXXFLAGS) -c $< -o $@
+	
+./gadei/gadeip2p/%.o: ./gadei/gadeip2p/%.cpp
+	$(CXX) $(GADEI_CXXFLAGS) -c $< -o $@
 
 ./gadei/tester/%.o: ./gadei/tester/%.cpp
 	$(CXX) $(GADEI_CXXFLAGS) -c $< -o $@
@@ -111,8 +117,8 @@ endif
 	
 all:libgadei libluai
 
-$(GADEILIB):	$(GADEI_OBJS) $(GADEIFINE_OBJS) $(GADEIMAVG_OBJS) $(GADEI_TESTER_OBJS) $(UTILS_OBJS) $(CUDA_OBJS)	$(LIBDIR) 
-	$(CXX) -fpic -shared $(GADEI_OBJS) $(GADEIFINE_OBJS) $(GADEIMAVG_OBJS) $(GADEI_TESTER_OBJS) $(UTILS_OBJS) $(CUDA_OBJS) -o $@ $(GADEI_LDFLAGS) 
+$(GADEILIB):	$(GADEI_OBJS) $(GADEIFINE_OBJS) $(GADEIMAVG_OBJS) $(GADEIP2P_OBJS) $(GADEI_TESTER_OBJS) $(UTILS_OBJS) $(CUDA_OBJS)	$(LIBDIR) 
+	$(CXX) -fpic -shared $(GADEI_OBJS) $(GADEIFINE_OBJS) $(GADEIMAVG_OBJS) $(GADEIP2P_OBJS) $(GADEI_TESTER_OBJS) $(UTILS_OBJS) $(CUDA_OBJS) -o $@ $(GADEI_LDFLAGS) 
 
 $(LUAILIB): $(LUAI_OBJS) $(LUAI_C_OBJS)
 	$(CXX) -fpic -shared $(LUAI_OBJS) $(LUAI_C_OBJS) -o $@ $(LUAI_LDFLAGS) 
@@ -131,4 +137,4 @@ libluai: $(LUAILIB)
 
 
 clean:
-	$(RM) -fr ./lib *.o ./utils/*.o ./luai/*.o ./luai/cintf/*.o  ./cuda/*.o ./gadei/*.o ./gadei/gadeifine/*.o ./gadei/gadeimodelavg/*.o ./gadei/tester/*.o 
+	$(RM) -fr ./lib *.o ./utils/*.o ./luai/*.o ./luai/cintf/*.o  ./cuda/*.o ./gadei/*.o ./gadei/gadeifine/*.o ./gadei/gadeimodelavg/*.o ./gadei/gadeip2p/*.o ./gadei/tester/*.o 
