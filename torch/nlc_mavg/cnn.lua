@@ -55,7 +55,7 @@ cmd:option('-saveMode', 'last', 'last|every')
 cmd:option('-gadeiConf', './gadei_nlc.conf', 'gadei configuration file')
 cmd:option('-gadeiLid', 0, 'worker id')
 cmd:option('-gadeiCI', 1, 'communication interval')
-cmd:option('-gadeiSolver', 'ASGD', 'solver for gadei: ASGD | MAVG | CMAVG')
+cmd:option('-gadeiSolver', 'ASGD', 'solver for gadei: ASGD | MAVG | CMAVG | P2P') -- added p2p on 04-29-2017
 cmd:option('-mul', 1.0, 'learning rate multiplier')
 -- end of gadei section
 cmd:text()

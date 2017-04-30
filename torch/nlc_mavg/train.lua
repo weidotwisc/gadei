@@ -208,7 +208,8 @@ function train()
             _,_,average = optimMethod(feval, parameters, optimState)
         else
 --            a,b = model:parameters()
-         --   print('a ' .. a[1][1][1]);
+	   --   print('a ' .. a[1][1][1]);
+	    
 	    trainTic = torch.tic()
             optimMethod(feval, parameters, optimState)
 	    trainTime = trainTime + torch.toc(trainTic)
@@ -220,7 +221,9 @@ function train()
 		  gradParameters:mul(-opt.learningRate)
 		  gadei.push(gradParameters)
 	       elseif(opt.gadeiSolver == 'MAVG' or opt.gadeiSolver == 'CMAVG') then
-		     gadei.push(parameters)
+		  gadei.push(parameters)
+	       elseif(opt.gadeiSolver == 'P2P') then -- added on 2017-04-29
+		  gadei.push(parameters)
 	       else
 		  error('unknown gadeiSolver ')
 	       end
@@ -229,7 +232,9 @@ function train()
 	       pushTime = pushTime + torch.toc(pushTic)
 	       pushTimes = pushTimes + 1
 	       pullTic = torch.tic()
-	       gadei.pull(parameters)
+	       gadei.pull(parameters) -- even for P2P we can ask Gadei to pull neighbors weights and average for us
+	       
+	       
 	       -- print("pull ...")
 	       -- print(parameters[101])
 	       pullTime = pullTime + torch.toc(pullTic)
