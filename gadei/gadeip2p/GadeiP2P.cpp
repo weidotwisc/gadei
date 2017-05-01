@@ -94,7 +94,7 @@ void GadeiP2P::registerAsALearner(int workerID){
 	gadei_p2p::registerGadeiGlobals();
 	gadei_p2p::printGadeiGlobals();
 	
-	worker = new P2PWorkerProc(workerID);
+	worker = new P2PWorkerProc(workerID, GadeiParams::numWorker);
 	worker->init(); // init GPU memory and start push/pull thds
 	
 }

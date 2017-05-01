@@ -46,7 +46,7 @@ void createGadeiGlobals(){
 	g_state->g_finished = false;
 	g_state->whichEpoch = 1; // start from epoch 1
 	g_state->updateTimes = 0; // in PS-free world, everyone shares the updateTimes
-	CPUSyncUtils::initpthreadlock(&(g_state->ctrlLock)); //
+	gadei::CPUSyncUtils::initpthreadlock(&(g_state->ctrlLock)); //
 	gadei::Logger::log(gadei::INFO,"@ initGadeiGlobals");
 
 

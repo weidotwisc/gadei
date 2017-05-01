@@ -19,7 +19,7 @@
 #include "P2PGlobals.h"
 namespace gadei {
 
-P2PWorkerProc::P2PWorkerProc(int _tid, int _sz):tid(_tid), _sz(sz){
+P2PWorkerProc::P2PWorkerProc(int _tid, int _sz):tid(_tid), sz(_sz){
 	this->leftTid = (_tid + _sz - 1) % _sz;
 	this->rightTid = (_tid + _sz + 1) % _sz;
 }
@@ -47,13 +47,13 @@ void P2PWorkerProc::init(){
 void P2PWorkerProc::sendWeights(float *weights){
 	CudaUtils::memcpyDevice2Host(gadei_p2p::g_q_buffer[tid], weights, GadeiParams::modelSize);
 	pthread_mutex_lock(&(gadei_p2p::g_state->ctrlLock));
-	gadei_p2p:g_state->updateTimes++;
-	if(gadei_p2p:g_state->updateTimes / GadeiParams::updateTimesPerEpoch >
-		(gadei_p2p:g_state->whichEpoch - 1)){
-		gadei_p2p:g_state->whichEpoch++;
-		if(gadi_p2p:g_state->whichEpoch == GadeiParams::numEpochs+1){
-			gadei_p2p:g_state->g_finished = true;
-		}
+	gadei_p2p::g_state->updateTimes++;
+	if(gadei_p2p::g_state->updateTimes / GadeiParams::updateTimesPerEpoch >
+	   (gadei_p2p::g_state->whichEpoch - 1)){
+	  gadei_p2p::g_state->whichEpoch++;
+	  if(gadei_p2p::g_state->whichEpoch == GadeiParams::numEpochs+1){
+	    gadei_p2p::g_state->g_finished = true;
+	  }
 	}
 	pthread_mutex_unlock(&(gadei_p2p::g_state->ctrlLock));
 

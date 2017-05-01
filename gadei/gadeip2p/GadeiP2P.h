@@ -8,7 +8,6 @@
 #ifndef GADEIP2P_H_
 #define GADEIP2P_H_
 #include "gadei/Gadei.h"
-#include "P2PPSProc.h"
 #include "P2PWorkerProc.h"
 namespace gadei {
 
@@ -89,7 +88,7 @@ public:
 	
 	virtual ~GadeiP2P();
 private:
-    P2PPSProc *ps;
+
 	P2PWorkerProc *worker;
 };
 
