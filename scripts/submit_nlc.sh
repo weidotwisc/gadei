@@ -75,7 +75,7 @@ echo "numEpochs=${num_epochs}" >> tmp.conf
 echo "modelElemNum=${param_num}" >> tmp.conf
 x=`echo "${param_num}*4" | bc -l`
 echo "modelSize=${x}" >> tmp.conf
-if [[ x${solver_type} == "xASGD" || x${sovler_type} == 'xP2P' ]]
+if [[ x${solver_type} == "xASGD" || x${solver_type} == "xP2P" ]]
 then
     X_numerator=`echo "scale=2; ${sample_num}/(${bs}*${ci})" | bc -l`
     echo "X_numerator ${X_numerator}"
