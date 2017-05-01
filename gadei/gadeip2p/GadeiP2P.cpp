@@ -31,14 +31,11 @@ void GadeiP2P::panguMemory() {
 /*** START of SHARED by PS/WORKER ***/
 
 void GadeiP2P::copyOutParams(float *src){
-    if(g_role == PS_ROLE){
-    		Logger::log(INFO, "Initialized weights from PS on CPU, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_p2p::g_param_ptr, (void*)src, GadeiParams::modelSize);
-    		MemUtils::memcpyNLC((void*)gadei_p2p::g_param_ptr, false, (void*)src, false, GadeiParams::modelSize);
-    }else if (g_role == WORKER){
+    if (g_role == WORKER){
     		Logger::log(INFO, "Initialized weights from Worker, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_p2p::g_param_ptr, (void*)src, GadeiParams::modelSize);
     		MemUtils::memcpyNLC((void*)gadei_p2p::g_param_ptr, false, (void*)src, GadeiParams::onGPU, GadeiParams::modelSize);
     }else{
-    		Logger::log(FATAL, "copyOutParams MUST be used by either PS or WORKER.");
+    		Logger::log(FATAL, "copyOutParams in GadeiP2P MUST be used by  WORKER.");
     }
 }
 
@@ -56,12 +53,7 @@ void GadeiP2P::psWorkerBarrier(){
 
 
 void GadeiP2P::registerAsPS(){
-	g_role = PS_ROLE;
-	assert(g_role == PS_ROLE);
-	gadei_p2p::registerGadeiGlobals();
-	gadei_p2p::printGadeiGlobals();
-	
-	ps = new P2PPSProc(GadeiParams::numWorker);
+	Logger::log(FATAL, "GadeiP2P doesn't need a PS");
 }
 
 /**
@@ -69,15 +61,15 @@ void GadeiP2P::registerAsPS(){
  * when this method is called, we must ensure that no datarace can occur
  */
 void GadeiP2P::consumeOneWeight(){
-	usleep(50000); // sleep for 50ms
+	Logger::log(FATAL, "GadeiP2P doesn't need a PS");
 }
 
 bool GadeiP2P::isFinished(){
-		 return gadei_p2p::g_state->g_finished;
+	Logger::log(FATAL, "GadeiP2P doesn't need a PS");
 }
 
 int GadeiP2P::getWhichEpoch(){
-	return gadei_p2p::g_state->whichEpoch;
+	Logger::log(FATAL, "GadeiP2P doesn't need a PS");
 }
 
 /*** END of PS ***/
@@ -110,6 +102,8 @@ void GadeiP2P::registerAsALearner(int workerID){
 void GadeiP2P::copyInParams(float *dst){
 	if(g_role == WORKER){
 		MemUtils::memcpyNLC((void*)dst, GadeiParams::onGPU, (void*)gadei_p2p::g_param_ptr, false, GadeiParams::modelSize);
+	}else{
+		Logger::log(FATAL, "GadeiP2P::copyInParams should be called only by Worker");
 	}
 }
 
@@ -117,12 +111,12 @@ void GadeiP2P::copyInParams(float *dst){
 
 void GadeiP2P::push(float* weightsBuffer){
     worker->sendWeights(weightsBuffer);
-    this->psWorkerBarrier(); // added on 2016-11-28, after sending the gradients, get a barrier
+
 }
 
 
 bool GadeiP2P::pull(float* weightsBuffer){
-	this->psWorkerBarrier();
+
 	return worker->recvWeights(weightsBuffer);
 }
 

@@ -46,6 +46,17 @@ void P2PWorkerProc::init(){
  */
 void P2PWorkerProc::sendWeights(float *weights){
 	CudaUtils::memcpyDevice2Host(gadei_p2p::g_q_buffer[tid], weights, GadeiParams::modelSize);
+	pthread_mutex_lock(&(gadei_p2p::g_state->ctrlLock));
+	gadei_p2p:g_state->updateTimes++;
+	if(gadei_p2p:g_state->updateTimes / GadeiParams::updateTimesPerEpoch >
+		(gadei_p2p:g_state->whichEpoch - 1)){
+		gadei_p2p:g_state->whichEpoch++;
+		if(gadi_p2p:g_state->whichEpoch == GadeiParams::numEpochs+1){
+			gadei_p2p:g_state->g_finished = true;
+		}
+	}
+	pthread_mutex_unlock(&(gadei_p2p::g_state->ctrlLock));
+
 }
 
 
@@ -54,9 +65,10 @@ void P2PWorkerProc::sendWeights(float *weights){
  */
 bool P2PWorkerProc::recvWeights(float *weightStorPtr){
 
-	CudaUtils::memcpyHost2Device(left_buf_gpu, gadei_p2p::g_q_buffer[leftTid], GadeiParams::modelSize);
-	CudaUtils::memcpyHost2Device(right_buf_gpu, gadei_p2p::g_q_buffer[rightTid], GadeiParams::modelSize);
-	CudaUtils::memcpyHost2Device(weightStorPtr, gadei_p2p::g_param_ptr, GadeiParams::modelSize);
+//	CudaUtils::memcpyHost2Device(left_buf_gpu, gadei_p2p::g_q_buffer[leftTid], GadeiParams::modelSize);
+//	CudaUtils::memcpyHost2Device(right_buf_gpu, gadei_p2p::g_q_buffer[rightTid], GadeiParams::modelSize);
+	// TODO feed in the right data, basically average out left, right and myself
+	CudaUtils::memcpyHost2Device(weightStorPtr, gadei_p2p::g_q_buffer[tid], GadeiParams::modelSize);
 	return true;
 }
 

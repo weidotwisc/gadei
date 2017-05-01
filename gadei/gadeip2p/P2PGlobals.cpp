@@ -24,7 +24,7 @@ namespace gadei_p2p {
 
 float *_g_q_buffer = NULL;
 float **g_q_buffer = NULL;
-
+float *g_param_ptr = NULL;
 
 gadeistate *g_state = NULL;
 
@@ -45,15 +45,14 @@ void createGadeiGlobals(){
 	g_state->totalSlots = g_state->numWorker; // in p2p, we are using the same number of total slots as number of workers
 	g_state->g_finished = false;
 	g_state->whichEpoch = 1; // start from epoch 1
-
-
-
+	g_state->updateTimes = 0; // in PS-free world, everyone shares the updateTimes
+	CPUSyncUtils::initpthreadlock(&(g_state->ctrlLock)); //
 	gadei::Logger::log(gadei::INFO,"@ initGadeiGlobals");
 
 
 	/** initialize global barriers **/
 	// init barrier
-	gadei::CPUSyncUtils::initpthreadbarrier(&(g_state->barrier), gadei::GadeiParams::numWorker+1);
+	gadei::CPUSyncUtils::initpthreadbarrier(&(g_state->barrier), gadei::GadeiParams::numWorker);
 	/** end of initialize global parameter mutex **/
 	if(msync(g_state, g_state_sz, MS_SYNC) != 0){
 	  gadei::Logger::log(gadei::FATAL, "Wasn't able to msync g_state");
@@ -66,12 +65,18 @@ void createGadeiGlobals(){
 	gadei::Logger::log(gadei::INFO, "sz of float %d, numWorker %d, modelElemNum %d \n", sizeof(float) , (g_state->numWorker) , gadei::GadeiParams::modelElemNum);
 	gadei::MemUtils::createNamedMmap(g_buffer_name, g_buffer_sz);
 
+	std::string g_param_name = gadei::GadeiParams::getSHMFieldDir("g_param_buffer");
+	size_t g_param_sz = sizeof(float) * gadei::GadeiParams::modelElemNum;
+	gadei::MemUtils::createNamedMmap(g_param_name, g_param_sz);
+
+
+
 }
 
 
 
 void registerGadeiGlobals(){
-	assert(gadei::g_role == gadei::PS_ROLE || gadei::g_role == gadei::WORKER);
+	assert( gadei::g_role == gadei::WORKER);
 	std::string g_state_name = gadei::GadeiParams::getSHMFieldDir("g_state");
 	size_t g_state_sz = sizeof(gadeistate);
 	g_state = (gadeistate*) gadei::MemUtils::registerMmap(g_state_name, g_state_sz);
@@ -85,6 +90,10 @@ void registerGadeiGlobals(){
 	for(size_t i = 0; i < gadei::GadeiParams::numWorker; ++i){
 		g_q_buffer[i] = &(_g_q_buffer[i*gadei::GadeiParams::modelElemNum]);
 	}
+
+	std::string g_param_name = gadei::GadeiParams::getSHMFieldDir("g_param_buffer");
+	size_t g_param_sz =  gadei::GadeiParams::modelSize;
+	g_param_ptr = (float*) gadei::MemUtils::registerMmap(g_param_name, g_param_sz);
 
 }
 

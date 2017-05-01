@@ -75,7 +75,7 @@ echo "numEpochs=${num_epochs}" >> tmp.conf
 echo "modelElemNum=${param_num}" >> tmp.conf
 x=`echo "${param_num}*4" | bc -l`
 echo "modelSize=${x}" >> tmp.conf
-if [ x${solver_type} == "xASGD" ]
+if [[ x${solver_type} == "xASGD" || x${sovler_type} == 'xP2P' ]]
 then
     X_numerator=`echo "scale=2; ${sample_num}/(${bs}*${ci})" | bc -l`
     echo "X_numerator ${X_numerator}"
@@ -113,7 +113,10 @@ sed -e "s/jobid/${job_id}/g" $GADEI_HOME/scripts/run.sh.template > ./run.sh
 echo "${GADEI_USER_HOME}/launchermain ${job_id}.conf" >> ./run.sh
 
 #step5.3 ps
+if [[ x${solver_type} == "xASGD" || x${sovler_type} == 'MAVG' || x${sovler_type} == 'CMAVG' ]] # P2P doesn't need a PS
+then
 echo "${GADEI_USER_HOME}/psmain ${job_id}.conf > ./ps.result.stdout 2> ps.result.stderr &" >> ./run.sh
+fi
 
 #step 5.4 loop around learners and start each learner
 

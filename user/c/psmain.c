@@ -11,6 +11,7 @@
 #define ASGD 0
 #define MAVG 1
 #define CMAVG 2
+#define P2P 3
 //#include <luai/cintf/PSLuaIC.h>
 void runASGD(){
 	// step 1 register to gadei
@@ -53,24 +54,7 @@ void runMAVG(){
 	}
 }
 
-void runP2P(){
-	printf("PS running P2P ... ");
-		// step 1 register to gadei
-		registerAsPS(); // GADEI function
-		fprintf(stdout, "P2P finished register as PS \n");
-		fflush(stdout);
-		psWorkerBarrier(); // GADEI function
-		// nop
-		psWorkerBarrier();
-		fprintf(stdout, "P2P is about to enter the main loop \n");
-		fflush(stdout);
 
-		while(!isFinished()){ // Gadei function
-			psWorkerBarrier();// wait for the weights copied in from the learners
-			consumeOneWeight(); // Gadei function
-			psWorkerBarrier(); // wait for weights copied out to the learners
-		}
-}
 
 int main(int argc, char **argv){
 
@@ -97,9 +81,9 @@ int main(int argc, char **argv){
 			
 			break;
 		case P2P:
-			  fprintf(stdout, "about to run P2P ");
+			  fprintf(stdout, "P2P doesn't need a PS, failed. ");
 			  fflush( stdout );
-			  runP2P();
+			  exit(-1);
 
 		default:
 			printf("a ps update rule that has not been implemented. Exit ...");

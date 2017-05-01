@@ -20,7 +20,7 @@ namespace gadei_p2p {
 
 extern float **g_q_buffer; //  1-st dimension idx is learner id, 2-nd dimension is the weights each learner pushes into the queue
 extern float *_g_q_buffer; // backup weights buffer, sz of #learners \times sz of gradients
-
+extern float *g_param_ptr; // global param ptr, used only for the copy_in, copy_out
 /*** end of per worker q state ***/
 
 
@@ -31,6 +31,8 @@ struct gadeistate{
 	int numWorker;
 	int totalSlots;
 	pthread_barrier_t barrier; // barrier used for initialization and hardsync modeling
+	pthread_mutex_t ctrlLock; // control flow lock
+	int updateTimes;
 };
 
 extern gadeistate *g_state;
