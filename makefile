@@ -21,7 +21,7 @@ GADEIMAVG_SRC := ./gadei/gadeimodelavg/GadeiModelAvg.cpp ./gadei/gadeimodelavg/M
 GADEIMAVG_OBJS := $(GADEIMAVG_SRC:%.cpp=%.o)
 
 
-GADEIP2P_SRC := ./gadei/gadeip2p/GadeiP2P.cpp ./gadei/gadeip2p/P2PGlobals.cpp ./gadei/gadeip2p/P2PPSProc.cpp ./gadei/gadeip2p/P2PWorkerProc.cpp
+GADEIP2P_SRC := ./gadei/gadeip2p/GadeiP2P.cpp ./gadei/gadeip2p/P2PGlobals.cpp  ./gadei/gadeip2p/P2PWorkerProc.cpp
 GADEIP2P_OBJS := $(GADEIP2P_SRC:%.cpp=%.o)
 
 GADEI_TESTER_SRC := ./gadei/tester/TesterGlobals.cpp ./gadei/tester/TestProc.cpp
