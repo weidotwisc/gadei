@@ -53,7 +53,9 @@ void P2PWorkerProc::sendWeights(float *weights){
  * @param weightsStorPtr the pointer in torch that we copy weights to
  */
 bool P2PWorkerProc::recvWeights(float *weightStorPtr){
-	CudaUtils::memcpyHost2Device(left_buf_gpu, gadei_p)
+
+	CudaUtils::memcpyHost2Device(left_buf_gpu, gadei_p2p::g_q_buffer[leftTid], GadeiParams::modelSize);
+	CudaUtils::memcpyHost2Device(right_buf_gpu, gadei_p2p::g_q_buffer[rightTid], GadeiParams::modelSize);
 	CudaUtils::memcpyHost2Device(weightStorPtr, gadei_p2p::g_param_ptr, GadeiParams::modelSize);
 	return true;
 }
