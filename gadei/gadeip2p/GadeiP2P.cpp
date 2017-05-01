@@ -32,13 +32,13 @@ void GadeiP2P::panguMemory() {
 
 void GadeiP2P::copyOutParams(float *src){
     if(g_role == PS_ROLE){
-    	Logger::log(INFO, "Initialized weights from PS on CPU, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_p2p::g_param_ptr, (void*)src, GadeiParams::modelSize);
-    	MemUtils::memcpyNLC((void*)gadei_p2p::g_param_ptr, false, (void*)src, false, GadeiParams::modelSize);
+    		Logger::log(INFO, "Initialized weights from PS on CPU, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_p2p::g_param_ptr, (void*)src, GadeiParams::modelSize);
+    		MemUtils::memcpyNLC((void*)gadei_p2p::g_param_ptr, false, (void*)src, false, GadeiParams::modelSize);
     }else if (g_role == WORKER){
-    	Logger::log(INFO, "Initialized weights from Worker, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_p2p::g_param_ptr, (void*)src, GadeiParams::modelSize);
-    	MemUtils::memcpyNLC((void*)gadei_p2p::g_param_ptr, false, (void*)src, GadeiParams::onGPU, GadeiParams::modelSize);
+    		Logger::log(INFO, "Initialized weights from Worker, g_param_ptr:%08x, src: %08x, sz: %d ", (void*) gadei_p2p::g_param_ptr, (void*)src, GadeiParams::modelSize);
+    		MemUtils::memcpyNLC((void*)gadei_p2p::g_param_ptr, false, (void*)src, GadeiParams::onGPU, GadeiParams::modelSize);
     }else{
-    	Logger::log(FATAL, "copyOutParams MUST be used by either PS or WORKER.");
+    		Logger::log(FATAL, "copyOutParams MUST be used by either PS or WORKER.");
     }
 }
 
@@ -69,15 +69,7 @@ void GadeiP2P::registerAsPS(){
  * when this method is called, we must ensure that no datarace can occur
  */
 void GadeiP2P::consumeOneWeight(){
-	switch(GadeiParams::psUpdateRule){
-	case P2P:
-		ps->avgWeights();
-		break;
-	default:
-		Logger::log(FATAL, "non supported model averaging rule!");
-		break;
-	}
-
+	usleep(50000); // sleep for 50ms
 }
 
 bool GadeiP2P::isFinished(){

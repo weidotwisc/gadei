@@ -27,7 +27,8 @@ public:
 	bool recvWeights(float *weights);
 	virtual ~P2PWorkerProc();
 private:
-
+	float *left_buf_gpu; // weights of left neighbor
+	float *right_buf_gpu; // weights of right neighbor
 	int tid;
 
 

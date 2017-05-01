@@ -32,7 +32,9 @@ void P2PWorkerProc::init(){
 	CudaUtils::mycudaHostRegister(gadei_p2p::_g_q_buffer, sizeof(float) * (gadei_p2p::g_state->totalSlots) * GadeiParams::modelElemNum);
 	CudaUtils::mycudaHostRegister(gadei_p2p::g_param_ptr, sizeof(float) *  GadeiParams::modelElemNum);
 	Logger::log(gadei::INFO, "P2PWorkerProc %d pinned memory on Device %d", tid, device);
-	
+	// step 3 initilize GPU weight buffers
+	CudaUtils::mycudaMalloc(&left_buf_gpu, GadeiParams::modelSize);
+	CudaUtils::mycudaMalloc(&right_buf_gpu, GadeiParams::modelSize);
 
 }
 

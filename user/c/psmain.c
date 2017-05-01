@@ -53,6 +53,25 @@ void runMAVG(){
 	}
 }
 
+void runP2P(){
+	printf("PS running P2P ... ");
+		// step 1 register to gadei
+		registerAsPS(); // GADEI function
+		fprintf(stdout, "P2P finished register as PS \n");
+		fflush(stdout);
+		psWorkerBarrier(); // GADEI function
+		// nop
+		psWorkerBarrier();
+		fprintf(stdout, "P2P is about to enter the main loop \n");
+		fflush(stdout);
+
+		while(!isFinished()){ // Gadei function
+			psWorkerBarrier();// wait for the weights copied in from the learners
+			consumeOneWeight(); // Gadei function
+			psWorkerBarrier(); // wait for weights copied out to the learners
+		}
+}
+
 int main(int argc, char **argv){
 
 	if(argc != 2){
@@ -77,7 +96,11 @@ int main(int argc, char **argv){
 		        runMAVG();
 			
 			break;
-		
+		case P2P:
+			  fprintf(stdout, "about to run P2P ");
+			  fflush( stdout );
+			  runP2P();
+
 		default:
 			printf("a ps update rule that has not been implemented. Exit ...");
 			break;
