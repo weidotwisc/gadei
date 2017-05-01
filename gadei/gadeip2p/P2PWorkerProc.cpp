@@ -19,8 +19,9 @@
 #include "P2PGlobals.h"
 namespace gadei {
 
-P2PWorkerProc::P2PWorkerProc(int _tid):tid(_tid){
-
+P2PWorkerProc::P2PWorkerProc(int _tid, int _sz):tid(_tid), _sz(sz){
+	this->leftTid = (_tid + _sz - 1) % _sz;
+	this->rightTid = (_tid + _sz + 1) % _sz;
 }
 
 void P2PWorkerProc::init(){
@@ -52,6 +53,7 @@ void P2PWorkerProc::sendWeights(float *weights){
  * @param weightsStorPtr the pointer in torch that we copy weights to
  */
 bool P2PWorkerProc::recvWeights(float *weightStorPtr){
+	CudaUtils::memcpyHost2Device(left_buf_gpu, gadei_p)
 	CudaUtils::memcpyHost2Device(weightStorPtr, gadei_p2p::g_param_ptr, GadeiParams::modelSize);
 	return true;
 }

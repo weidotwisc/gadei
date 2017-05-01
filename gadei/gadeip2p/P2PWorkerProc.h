@@ -21,7 +21,7 @@ namespace gadei {
 
 class P2PWorkerProc {
 public:
-	P2PWorkerProc(int id);
+	P2PWorkerProc(int id, int sz);
 	void init();
 	void sendWeights(float *grad);
 	bool recvWeights(float *weights);
@@ -30,6 +30,10 @@ private:
 	float *left_buf_gpu; // weights of left neighbor
 	float *right_buf_gpu; // weights of right neighbor
 	int tid;
+	int sz;
+	int leftTid;
+	int rightTid;
+
 
 
 };
