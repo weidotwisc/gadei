@@ -158,6 +158,8 @@ void GadeiParams::parseKVLine(std::string line){
 	        GadeiParams::psUpdateRule = MAVG;
 	   }else if(value.compare("CMAVG") == 0){
 		   GadeiParams::psUpdateRule = CMAVG;
+	   }else if(value.compare("P2P") == 0){
+	     	   GadeiParams::psUpdateRule = P2P;
 	   }else{
 	       Logger::log(WARNING, "GadeiParams of key psUpdateRule with an unknown value: %s", value.c_str());
 	   }
