@@ -47,13 +47,17 @@ void GadeiP2P::psWorkerBarrier(){
 
 }
 
+int GadeiP2P::getWhichEpoch(){
+  return gadei_p2p::g_state->whichEpoch;
+}
+
 /*** END of SHARED by PS/WORKER ***/
 
 /*** START of PS ***/
 
 
 void GadeiP2P::registerAsPS(){
-	Logger::log(FATAL, "GadeiP2P doesn't need a PS");
+	Logger::log(FATAL, "GadeiP2P doesn't need a PS, registerAsPS() ");
 }
 
 /**
@@ -61,16 +65,13 @@ void GadeiP2P::registerAsPS(){
  * when this method is called, we must ensure that no datarace can occur
  */
 void GadeiP2P::consumeOneWeight(){
-	Logger::log(FATAL, "GadeiP2P doesn't need a PS");
+	Logger::log(FATAL, "GadeiP2P doesn't need a PS, consumeOneWeight() ");
 }
 
 bool GadeiP2P::isFinished(){
-	Logger::log(FATAL, "GadeiP2P doesn't need a PS");
+	Logger::log(FATAL, "GadeiP2P doesn't need a PS, isFinished()");
 }
 
-int GadeiP2P::getWhichEpoch(){
-	Logger::log(FATAL, "GadeiP2P doesn't need a PS");
-}
 
 /*** END of PS ***/
 

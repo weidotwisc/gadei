@@ -143,11 +143,13 @@ if opt.gadeiLid == 0 then
    print('parametesr type and size', torch.type(parameters), parameters:storage():size())
   gadei.copy_out(parameters)
 end
-print('about to go into barrier')
+print('about to go into 1st barrier')
 gadei.barrier()
+print('about to leave 1st barrier')
 gadei.copy_in(parameters)
-print('about to go into barrier')
+print('about to go into 2nd barrier')
 gadei.barrier()
+print('about to leave 2nd barrier')
 
 
 epoch = 1

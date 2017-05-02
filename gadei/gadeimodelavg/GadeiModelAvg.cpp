@@ -50,6 +50,11 @@ void GadeiModelAvg::psWorkerBarrier(){
 
 }
 
+int GadeiModelAvg::getWhichEpoch(){
+	return gadei_mavg::g_state->whichEpoch;
+}
+
+
 /*** END of SHARED by PS/WORKER ***/
 
 /*** START of PS ***/
@@ -87,17 +92,15 @@ bool GadeiModelAvg::isFinished(){
 		 return gadei_mavg::g_state->g_finished;
 }
 
-int GadeiModelAvg::getWhichEpoch(){
-	return gadei_mavg::g_state->whichEpoch;
+void GadeiModelAvg::consumeOneGradient() {
+	Logger::log(FATAL, "consumeOneGradient() not implemented in GadeiModelAvg.cpp");
 }
+
 
 /*** END of PS ***/
 
 
 
-void GadeiModelAvg::consumeOneGradient() {
-	Logger::log(FATAL, "consumeOneGradient() not implemented in GadeiModelAvg.cpp");
-}
 
 
 
@@ -107,6 +110,9 @@ void GadeiModelAvg::consumeOneGradient() {
 
 
 /*** START of Learner ***/ 
+
+
+
 void GadeiModelAvg::registerAsALearner(int workerID){
 	g_role = WORKER;
 	assert(g_role == WORKER);
