@@ -8,6 +8,7 @@
 #ifndef CUDAUTILS_H_
 #define CUDAUTILS_H_
 #include <stdio.h>
+#include <cublas_v2.h>
 namespace gadei {
 #define cudacall(call) \
     do\
@@ -22,6 +23,22 @@ namespace gadei {
       }\
     }\
     while (0)\
+
+#define cublascall(call)				\
+    do\
+      {\
+    cublasStatus_t err = (call);\
+    if(CUBLAS_STATUS_SUCCESS != err)\
+      {\
+    fprintf(stderr,"CUBLAS Error:\nFile = %s\nLine = %d\nReason = %d\n", __FILE__\
+, __LINE__, err);\
+    cudaDeviceReset();\
+    exit(EXIT_FAILURE);\
+      }\
+    }\
+    while (0)\
+
+ 
 
 class CudaUtils {
 public:
@@ -48,6 +65,12 @@ public:
 	static void mycudaRecvEventRecord();
 	static void mycudaStreamWaitSendEvent();
 	static void mycudaStreamWaitRecvEvent();
+
+	// cublas related calls
+	static void mycudaCublasAdd(float *dst, const float *src, size_t n);
+	/* static void mycudaCublasScale(float *src, float alpha); */
+	static cublasHandle_t getcublasHandle();
+	static cublasHandle_t cublasHandle;
 
 };
 

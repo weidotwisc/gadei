@@ -110,4 +110,33 @@ namespace gadei {
 		cudacall(cudaStreamWaitEvent(recvStream, recvEvent, 0));
 	}
 
+	void CudaUtils::mycudaCublasAdd(float *dst, const float *src, size_t n){
+	  float alpha = 1.0;
+	  cublasHandle_t cHandle = CudaUtils::getcublasHandle();
+	  cublascall(cublasSaxpy(cHandle,
+			       (int)n,
+			       &alpha,
+			       src, 1,
+			       dst, 1));
+	}
+	/* void CudaUtils::mycudaCublasScale(float *src, size_t n, float alpha){ */
+	/*   cublascall(cublasScalEx(getcublasHandle(), */
+	/* 			n, */
+	/* 			&alpha, */
+	/* 			CUDA_R_32F, */
+	/* 			src, */
+	/* 			CUDA_R_32F, */
+	/* 			1, */
+	/* 			CUDA_R_32F)); */
+	/* } */
+
+	cublasHandle_t CudaUtils::getcublasHandle(){
+	  if(cublasHandle == NULL){
+	    cublascall(cublasCreate(&cublasHandle));
+	    //cudacall(cublasSetStream(cublasHandle,0));
+	  }
+	  return cublasHandle;
+	}
+
+
 } /* namespace gadei */

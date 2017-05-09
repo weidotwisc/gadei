@@ -48,7 +48,7 @@ CXX = g++
 CC = gcc
 
 GADEI_CXXFLAGS := $(CXXFLAGS) -std=c++11 -O3 -I$(CUDA_HOME)/include/ -I$(GADEI_HOME) -DNLC_PROFILE  -fopenmp -fpic -shared
-GADEI_LDFLAGS := $(LDFLAGS) -L$(CUDA_HOME)/lib64 -lpthread -lcudart -fopenmp
+GADEI_LDFLAGS := $(LDFLAGS) -L$(CUDA_HOME)/lib64 -lpthread -lcudart -lcublas -fopenmp
 
 ifeq ($(arch), ppc64le)
 	# POWER8 LE
@@ -57,7 +57,7 @@ endif
 
 
 LUAI_CXXFLAGS := $(CXXFLAGS) -std=c++11 -O3 -DHAS_CUTORCH -I$(CUDA_HOME)/include/ -I$(TORCH_HOME)/include/ -I$(TORCH_HOME)/include/TH -I$(TORCH_HOME)/include/THC -DNLC_PROFILE -I$(GADEI_HOME) -fopenmp -fpic -shared
-LUAI_LDFLAGS := $(LDFLAGS) -L$(TORCH_HOME)/lib -L$(TORCH_HOME)/lib/lua/5.1 -L$(CUDA_HOME)/lib64 -lluaT -lluajit -lluaT  -lTH -ltorch -lnnx -limage  -lluaT  -lTH -ltorch -lnnx -limage -lpthread -lcudart -lcutorch -fopenmp
+LUAI_LDFLAGS := $(LDFLAGS) -L$(TORCH_HOME)/lib -L$(TORCH_HOME)/lib/lua/5.1 -L$(CUDA_HOME)/lib64 -lluaT -lluajit -lluaT  -lTH -ltorch -lnnx -limage  -lluaT  -lTH -ltorch -lnnx -limage -lpthread -lcudart -lcutorch -fopenmp -lcublas
 
 #CXXFLAGS += -std=c++11 -O3 -DHAS_CUTORCH -I$(CUDA_HOME)/include/ -I$(TORCH_HOME)/include/ -I$(TORCH_HOME)/include/TH -I$(TORCH_HOME)/include/THC -DNLC_PROFILE -I$(GADEI_HOME) -fopenmp -fpic -shared
 #LDFLAGS += -L$(TORCH_HOME)/lib -L$(TORCH_HOME)/lib/lua/5.1 -L$(CUDA_HOME)/lib64 -lluaT -lluajit -lluaT  -lTH -ltorch -lnnx -limage  -lluaT  -lTH -ltorch -lnnx -limage -lpthread -lcudart -lcutorch -fopenmp
@@ -112,7 +112,7 @@ endif
 
 	
 ./cuda/%.o:	./cuda/%.cu
-	nvcc -c -Xcompiler -fPIC $(NVCCFLAGS) $< -o $@
+	nvcc -c -Xcompiler -fPIC $(NVCCFLAGS)  $< -o $@
 	
 	
 all:libgadei libluai
