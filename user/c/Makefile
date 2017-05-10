@@ -20,7 +20,7 @@ LUAILIB := $(LUAILIB_DIR)/libluai.so
 
 CC := gcc
 CFLAGS += -O3 -std=c99 -I$(GADEI_HOME) 
-LDFLAGS += -L$(TORCH_HOME)/lib -L$(TORCH_HOME)/lib/lua/5.1 -L$(CUDA_HOME)/lib64 -lluaT -lluajit -lluaT  -lTH -ltorch -lnnx -limage  -lluaT  -lTH -ltorch -lnnx -limage -lpthread -lcudart -fopenmp -L$(GADEILIB_DIR) -lgadei -L$(LUAILIB_DIR) -lluai -lstdc++
+LDFLAGS += -L$(TORCH_HOME)/lib -L$(TORCH_HOME)/lib/lua/5.1 -L$(CUDA_HOME)/lib64 -lluaT -lluajit -lluaT  -lTH -ltorch -lnnx -limage  -lluaT  -lTH -ltorch -lnnx -limage -lpthread -lcudart -fopenmp -L$(GADEILIB_DIR) -lgadei -L$(LUAILIB_DIR) -lluai -lstdc++ -lcublas
 
 ifneq ($(NLC_PLATFORM), local)
 	LDFLAGS += -lcutorch 

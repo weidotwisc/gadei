@@ -233,7 +233,9 @@ function train()
 	       pushTimes = pushTimes + 1
 	       pullTic = torch.tic()
 	       gadei.pull(parameters) -- even for P2P we can ask Gadei to pull neighbors weights and average for us
-	       
+	       if(opt.gadeiSolver=='P2P') then
+	         parameters:div(3)
+	       end	
 	       
 	       -- print("pull ...")
 	       -- print(parameters[101])

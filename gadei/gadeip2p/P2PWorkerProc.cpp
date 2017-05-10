@@ -65,10 +65,12 @@ void P2PWorkerProc::sendWeights(float *weights){
  */
 bool P2PWorkerProc::recvWeights(float *weightStorPtr){
 
-//	CudaUtils::memcpyHost2Device(left_buf_gpu, gadei_p2p::g_q_buffer[leftTid], GadeiParams::modelSize);
-//	CudaUtils::memcpyHost2Device(right_buf_gpu, gadei_p2p::g_q_buffer[rightTid], GadeiParams::modelSize);
+	CudaUtils::memcpyHost2Device(left_buf_gpu, gadei_p2p::g_q_buffer[leftTid], GadeiParams::modelSize);
+	CudaUtils::memcpyHost2Device(right_buf_gpu, gadei_p2p::g_q_buffer[rightTid], GadeiParams::modelSize);
+	CudaUtils::mycudaCublasAdd(left_buf_gpu, right_buf_gpu, GadeiParams::modelSize/sizeof(float));
+	CudaUtils::mycudaCublasAdd(weightStorPtr, left_buf_gpu, GadeiParams::modelSize/sizeof(float));
 	// TODO feed in the right data, basically average out left, right and myself
-	CudaUtils::memcpyHost2Device(weightStorPtr, gadei_p2p::g_q_buffer[tid], GadeiParams::modelSize);
+	//CudaUtils::memcpyHost2Device(weightStorPtr, gadei_p2p::g_q_buffer[tid], GadeiParams::modelSize);
 	return true;
 }
 

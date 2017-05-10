@@ -110,6 +110,7 @@ namespace gadei {
 		cudacall(cudaStreamWaitEvent(recvStream, recvEvent, 0));
 	}
 
+	cublasHandle_t CudaUtils::cublasHandle;
 	void CudaUtils::mycudaCublasAdd(float *dst, const float *src, size_t n){
 	  float alpha = 1.0;
 	  cublasHandle_t cHandle = CudaUtils::getcublasHandle();
