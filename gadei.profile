@@ -41,6 +41,11 @@ then
      echo "k80-16 softlayer"
      export TORCH_HOME=/torch/install/
      export CUDA_HOME=/usr/local/cuda/
+elif [ x$NLC_PLATFORM == "xres92" ]
+then
+     echo "res92 cluster"
+     export TORCH_HOME=/home/weiwisc/torch-distro/install/
+     export CUDA_HOME=/usr/local/cuda/
 else
      echo "softlayer"
      export TORCH_HOME=/root/torch/install/
