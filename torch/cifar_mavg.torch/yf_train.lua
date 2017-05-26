@@ -24,6 +24,7 @@ opt = lapp[[
    --gadei_lid                (default 0)             learner id
    --gadei_solver             (default ASGD)          solver type(ASGD|MAVG|CMAVG)
    --gpu_id                   (default 1)             gpu id
+   --gadeiCI                  (default 1)             communication interval
 
 ]]
 
