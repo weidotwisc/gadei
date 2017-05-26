@@ -147,6 +147,7 @@ lossQuantity=0
 --print("PLATIMUM [yf_train] after barrier param[101] gradparams[101]", parameters[101], gradParameters[101])
 local_epoch = gadei.get_which_epoch()
 epoch = local_epoch
+batchTrained = 0;
 function train()
   model:training()
   --epoch = epoch or 1
@@ -182,28 +183,42 @@ function train()
       confusion:batchAdd(outputs, targets)
       --print(" ---- ")
       --print("yf_train feval dfdx[101], ", gradParameters[101])
+      batchTrained = batchTrained + 1
       return f,gradParameters
     end
+    
+
     if(opt.gadei_solver == 'ASGD') then
-       mysgd(feval, parameters, optimState)
+       trainTic = torch.tic()
+       mysgd(feval, parameters, optimState) -- we don't support CI > 1 ASGD yet 2017-05-26
+       trainTime = trainTime + torch.toc(trainTic)
+       trainTimes = trainTimes + 1
+       pullTic = torch.tic()
+       local gotNewWeights = gadei.pull(parameters)
+       while(gotNewWeights == 0) do
+	  gotNewWeights = gadei.pull(parameters)
+       end
+    --print("yf_train after gadei pull param[101], ", parameters[101])
+       pullTime = pullTime + torch.toc(pullTic)
+       pullTimes = pullTimes + 1
     elseif(opt.gadei_solver == 'MAVG' or opt.gadei_solver == "CMAVG") then
        trainTic = torch.tic()
        optim.sgd(feval, parameters, optimState)
        trainTime = trainTime + torch.toc(trainTic)
        trainTimes = trainTimes + 1
-       pushTic = torch.tic()
-       gadei.push(parameters)
-       pushTime = pushTime + torch.toc(pushTic)
-       pushTimes = pushTimes + 1
+       if(trainTimes % opt.gadeiCI == 0) then -- support CI for cifar, 2017-05-26
+	  pushTic = torch.tic()
+	  
+	  gadei.push(parameters)
+	  pushTime = pushTime + torch.toc(pushTic)
+	  pushTimes = pushTimes + 1
+	  pullTic = torch.tic()
+	  gadei.pull(parameters)
+	  pullTime = pullTime + torch.toc(pullTic)
+	  pullTimes = pullTimes + 1
+       end
+       
     end
-    pullTic = torch.tic()
-    local gotNewWeights = gadei.pull(parameters)
-    while(gotNewWeights == 0) do
-       gotNewWeights = gadei.pull(parameters)
-    end
-    --print("yf_train after gadei pull param[101], ", parameters[101])
-    pullTime = pullTime + torch.toc(pullTic)
-    pullTimes = pullTimes + 1  
 
     epoch = gadei.get_which_epoch()
     if( (local_epoch ~= epoch) ) then
