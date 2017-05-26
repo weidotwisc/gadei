@@ -5,8 +5,8 @@
 
 
 # step 1 test if there are the right number of arguments 
-if [[ "$#" -ne 7 && "$#" -ne 8 ]]; then
-    echo "Usage: $0 data_dir bs num_epochs num_of_learners num_of_gpus solver_type comm_intvl (gpu_offset)" >&2
+if [[ "$#" -ne 8 && "$#" -ne 9 ]]; then
+    echo "Usage: $0 data_dir cache_dir bs num_epochs num_of_learners num_of_gpus solver_type comm_intvl (gpu_offset)" >&2
     exit 1
 fi
 
@@ -16,17 +16,19 @@ workload="imagenet"
 param_num=61119528 # fixed for ImageNet alexnetowtbn model
 sample_num=1280000 # fixed for ImageNet dataset
 data_dir=$1
-bs=$2
-num_epochs=$3
-l_num=$4
-gpu_num=$5
-solver_type=$6
-ci=$7
+cache_dir=$2
+bs=$3
+num_epochs=$4
+l_num=$5
+gpu_num=$6
+solver_type=$7
+ci=$8
 gpu_offset=0
-if [ "$#" -eq 8 ] 
+if [ "$#" -eq 9 ] 
 then
-    gpu_offset=$8
+    gpu_offset=$9
 fi
+epoch_size=0 # how many batches to train in one epoch per learner
 echo "gpu_offset: ${gpu_offset}"
 #step 2 generate the experiment directory in Workload_SOLVER_E_CI_LX (workload, solver type, epoch, comm interval)
 echo $workload
@@ -89,6 +91,7 @@ else
     echo "Unknown solver type: ${solver_type}"
     exit 1
 fi
+
 mv tmp.conf ${job_id}.conf
 
 #step5 generate run.sh
@@ -112,9 +115,9 @@ for ((i=1;i<=${l_num};i++)); do
     gpuid=$(((lid+${gpu_offset})%${gpu_num}+1))
     if [ "$i" -eq "${l_num}" ]
     then # last learner
-	echo "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize 128 --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
+	echo "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epoch_size} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
     else
-	echo  "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize 128 --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
+	echo  "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epochSize} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
     fi
 done
 
