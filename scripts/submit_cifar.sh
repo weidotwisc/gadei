@@ -116,7 +116,7 @@ for ((i=1;i<=${l_num};i++)); do
     then # last learner
 	echo "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize ${bs} --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} --gadei_ci ${ci} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
     else
-	echo  "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize ${bs} --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} --gadei_ci > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
+	echo  "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize ${bs} --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} --gadei_ci ${ci} > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
     fi
 done
 
