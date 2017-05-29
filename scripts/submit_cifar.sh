@@ -3,6 +3,8 @@
 # submit_cifar.sh data_dir bs num_epochs num_of_learners num_of_gpus solver_type comm_intvl 
 # TODO add the learning rate options
 
+cmd_log=`echo $0 $@`
+echo "cmd log is ${cmd_log}"
 
 # step 1 test if there are the right number of arguments 
 if [[ "$#" -ne 7 && "$#" -ne 8 ]]; then
@@ -41,11 +43,11 @@ pushd ${job_id}
 timestamp=`date +"%Y-%m-%d-%T"`
 mkdir -p $timestamp
 pushd $timestamp
-
+echo "$cmd_log" >> ./cmd_log # added on 2017-05-29 record the command log
 #step 3 soft link all the lua files and link the provider.t7 file
 ln -s $GADEI_HOME/torch/cifar_mavg.torch/*.lua ./
 ln -s $GADEI_HOME/torch/cifar_mavg.torch/models ./
-ln -s ${data_dir}/provider.t7
+ln -s ${data_dir}/provider.t7 # link the data file
 
 #step 4 generate conf file
 rm -fr tmp.conf
@@ -112,9 +114,9 @@ for ((i=1;i<=${l_num};i++)); do
     gpuid=$(((lid+${gpu_offset})%${gpu_num}+1))
     if [ "$i" -eq "${l_num}" ]
     then # last learner
-	echo "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize ${bs} --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
+	echo "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize ${bs} --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} --gadei_ci ${ci} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
     else
-	echo  "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize ${bs} --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
+	echo  "(${TORCH_HOME}/bin/th yf_train.lua --max_epoch ${num_epochs} --batchSize ${bs} --epoch_step 25 --model vgg_bn_drop -s logs/vgg2_lid-${lid} --type cuda --gadei_conf ./${job_id}.conf --gadei_lid ${lid} --gpu_id ${gpuid} --gadei_solver ${solver_type} --gadei_ci > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
     fi
 done
 

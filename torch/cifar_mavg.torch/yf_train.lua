@@ -24,7 +24,7 @@ opt = lapp[[
    --gadei_lid                (default 0)             learner id
    --gadei_solver             (default ASGD)          solver type(ASGD|MAVG|CMAVG)
    --gpu_id                   (default 1)             gpu id
-   --gadeiCI                  (default 1)             communication interval
+   --gadei_ci                  (default 1)             communication interval
 
 ]]
 
@@ -148,7 +148,7 @@ lossQuantity=0
 --print("PLATIMUM [yf_train] after barrier param[101] gradparams[101]", parameters[101], gradParameters[101])
 local_epoch = gadei.get_which_epoch()
 epoch = local_epoch
-batchTrained = 0;
+
 function train()
   model:training()
   --epoch = epoch or 1
@@ -184,7 +184,7 @@ function train()
       confusion:batchAdd(outputs, targets)
       --print(" ---- ")
       --print("yf_train feval dfdx[101], ", gradParameters[101])
-      batchTrained = batchTrained + 1
+      
       return f,gradParameters
     end
     
@@ -207,7 +207,7 @@ function train()
        optim.sgd(feval, parameters, optimState)
        trainTime = trainTime + torch.toc(trainTic)
        trainTimes = trainTimes + 1
-       if(trainTimes % opt.gadeiCI == 0) then -- support CI for cifar, 2017-05-26
+       if(trainTimes % opt.gadei_ci == 0) then -- support CI for cifar, 2017-05-26
 	  pushTic = torch.tic()
 	  
 	  gadei.push(parameters)
