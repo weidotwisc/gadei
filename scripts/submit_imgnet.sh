@@ -44,7 +44,7 @@ timestamp=`date +"%Y-%m-%d-%T"`
 mkdir -p $timestamp
 pushd $timestamp
 
-#step 3 soft link all the lua files and link the provider.t7 file
+#step 3 soft link all the lua files 
 ln -s $GADEI_HOME/torch/imgnet_mavg/*.lua ./
 ln -s $GADEI_HOME/torch/imgnet_mavg/models ./
 
@@ -92,6 +92,10 @@ else
     exit 1
 fi
 
+
+epochSize=`echo "scale=0; {sample_num}/(${bs}*{l_num})" | bc -l`
+echo "epochSize $epochSize"
+
 mv tmp.conf ${job_id}.conf
 
 #step5 generate run.sh
@@ -115,9 +119,9 @@ for ((i=1;i<=${l_num};i++)); do
     gpuid=$(((lid+${gpu_offset})%${gpu_num}+1))
     if [ "$i" -eq "${l_num}" ]
     then # last learner
-	echo "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epoch_size} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
+	echo "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epoch_size} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} -gadei_ci ${ci} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
     else
-	echo  "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epochSize} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
+	echo  "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epochSize} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} -gadei_ci ${ci} > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
     fi
 done
 
