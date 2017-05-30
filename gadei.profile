@@ -1,5 +1,6 @@
 DIR=$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )
 export GADEI_HOME=$DIR
+export GADEI_USER_HOME=${GADEI_HOME}/user/c/
 if  [ x$NLC_PLATFORM == "xlocal" ] 
 then
      echo "local"
