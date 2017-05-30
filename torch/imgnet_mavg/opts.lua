@@ -49,6 +49,7 @@ function M.parse(arg)
     cmd:option('-gadei_conf',  'imgnet_ipc.conf', 'gadei configuration file')
     cmd:option('-gadei_lid',  0, 'gadei learner id')
     cmd:option('-gadei_solver', 'ASGD', 'solver type(ASGD|MAVG|CMAVG)') -- added on 2017-05-25
+    cmd:option('-gadei_ci', 1, 'communication interval') -- added on 2017-05-30
     cmd:text()
 
     local opt = cmd:parse(arg or {})

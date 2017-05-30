@@ -201,28 +201,35 @@ function trainBatch(inputsCPU, labelsCPU)
    end
    --optim.sgd(feval, parameters, optimState) -- it was like this
    -- added on 2017-05-27 ----
-   if(opt.gadei_solver == 'ASGD') then
+   if(opt.gadei_solver == 'ASGD') then -- ASGD doesnt support communication interval --
        mysgd(feval, parameters, optimState)
+       pullTic = torch.tic()
+       local gotNewWeights = gadei.pull(parameters)
+       --print(" gotNewWeights ", gotNewWeights)
+       while(gotNewWeights == 0) do
+	  gotNewWeights = gadei.pull(parameters)
+	  --print(" gotNewWeights ", gotNewWeights)
+       end
+       pullTime = pullTime + torch.toc(pullTic)
+       pullTimes = pullTimes + 1
     elseif(opt.gadei_solver == 'MAVG' or opt.gadei_solver == "CMAVG") then
        trainTic = torch.tic()
        optim.sgd(feval, parameters, optimState)
        trainTime = trainTime + torch.toc(trainTic)
        trainTimes = trainTimes + 1
-       pushTic = torch.tic()
-       gadei.push(parameters)
-       pushTime = pushTime + torch.toc(pushTic)
-       pushTimes = pushTimes + 1
+       if(trainTimes % opt.gadei_ci == 0) then -- support CI for cifar, 2017-05-26
+	  pushTic = torch.tic()
+	  gadei.push(parameters)
+	  pushTime = pushTime + torch.toc(pushTic)
+	  pushTimes = pushTimes + 1
+	  pullTic = torch.tic()
+	  gadei.pull(parameters)
+	  pullTime = pullTime + torch.toc(pullTic)
+	  pullTimes = pullTimes + 1
+       end
     end
    -- end of added on 2017-05-27 ---
-    pullTic = torch.tic()
-    local gotNewWeights = gadei.pull(parameters)
-    --print(" gotNewWeights ", gotNewWeights)
-    while(gotNewWeights == 0) do
-       gotNewWeights = gadei.pull(parameters)
-       --print(" gotNewWeights ", gotNewWeights)
-    end
-    pullTime = pullTime + torch.toc(pullTic)
-    pullTimes = pullTimes + 1
+    
     epoch = gadei.get_which_epoch() 
     
     if( (local_epoch ~= epoch) ) then
