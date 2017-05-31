@@ -93,7 +93,7 @@ else
 fi
 
 
-epochSize=`echo "scale=0; {sample_num}/(${bs}*{l_num})" | bc -l`
+epochSize=`echo "scale=0; ${sample_num}/(${bs}*${l_num})" | bc -l`
 echo "epochSize $epochSize"
 
 mv tmp.conf ${job_id}.conf
@@ -119,7 +119,7 @@ for ((i=1;i<=${l_num};i++)); do
     gpuid=$(((lid+${gpu_offset})%${gpu_num}+1))
     if [ "$i" -eq "${l_num}" ]
     then # last learner
-	echo "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epoch_size} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} -gadei_ci ${ci} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
+	echo "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epochSize} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} -gadei_ci ${ci} > lid-${lid}.stdout) &> lid-${lid}.stderr" >> run.sh
     else
 	echo  "(${TORCH_HOME}/bin/th main.lua -data ${data_dir} -cache ${cache_dir} -nDonkeys 4 -nEpochs ${num_epochs} -batchSize ${bs} -epochSize ${epochSize} -netType alexnetowtbn -gadei_conf ./${job_id}.conf -gadei_lid ${lid} -GPU ${gpuid} -gadei_solver ${solver_type} -gadei_ci ${ci} > lid-${lid}.stdout) &> lid-${lid}.stderr &">> run.sh
     fi
