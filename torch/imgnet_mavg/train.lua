@@ -88,6 +88,10 @@ function train()
    print('==> doing epoch on training data:')
    print("==> online epoch # " .. epoch)
 
+   if(local_epoch == 0) then
+      local_epoch = 1
+      wei_lr_regime(local_epoch)
+   end
    -- local params, newRegime = paramsForEpoch(epoch)
    -- if newRegime then
    --    optimState = {
@@ -99,7 +103,7 @@ function train()
    --    }
    -- end
    batchNumber = 0
-   --cutorch.synchronize()
+   cutorch.synchronize()
 
    -- set the dropouts to training mode
    model:training()
@@ -121,7 +125,7 @@ function train()
    end
 
    donkeys:synchronize()
-   --cutorch.synchronize()
+   cutorch.synchronize()
 
    top1_epoch = top1_epoch * 100 / (opt.batchSize * opt.epochSize)
    loss_epoch = loss_epoch / opt.epochSize
@@ -177,7 +181,7 @@ pushTime = 0
 pushTimes = 0
 pushTic = nil
 -- end of added by Wei, 2016-07-30
-local_epoch = 1
+local_epoch = 0 -- changed by Wei 2017-06-01
 -- 4. trainBatch - Used by train() to train a single batch after the data is loaded.
 function trainBatch(inputsCPU, labelsCPU)
    
