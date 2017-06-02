@@ -2,7 +2,8 @@
 # This scripts takes arguments:
 # submit_imgnet.sh data_dir bs num_epochs num_of_learners num_of_gpus solver_type comm_intvl 
 # TODO add the learning rate options
-
+cmd_log=`echo $0 $@`
+echo "cmd log is ${cmd_log}"
 
 # step 1 test if there are the right number of arguments 
 if [[ "$#" -ne 8 && "$#" -ne 9 ]]; then
@@ -43,7 +44,7 @@ pushd ${job_id}
 timestamp=`date +"%Y-%m-%d-%T"`
 mkdir -p $timestamp
 pushd $timestamp
-
+echo "$cmd_log" >> ./cmd_log 
 #step 3 soft link all the lua files 
 ln -s $GADEI_HOME/torch/imgnet_mavg/*.lua ./
 ln -s $GADEI_HOME/torch/imgnet_mavg/models ./
