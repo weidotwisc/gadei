@@ -10,8 +10,14 @@
 #include <sys/mman.h>
 #include <iostream>
 #include <stdlib.h>
-#include <error.h>
-#include <errno.h>
+#ifndef __APPLE__
+	#include <error.h>
+	#include <errno.h>
+#else
+	#include <mach/error.h>
+	#include <sys/errno.h>
+#endif
+
 #include <stdio.h>
 #include "utils/GadeiParams.h"
 #include "cuda/CudaUtils.h"

@@ -20,6 +20,7 @@
 #include "utils/MemUtils.h"
 #include "utils/Logger.h"
 #include "utils/CheckUtils.h"
+#include "utils/macposix.h"
 //#include <cblas.h>
 namespace gadei {
 

@@ -8,6 +8,7 @@
 #ifndef CPUSYNCUTILS_H_
 #define CPUSYNCUTILS_H_
 #include <pthread.h>
+#include "macposix.h"
 namespace gadei {
 
 class CPUSyncUtils {

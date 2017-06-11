@@ -1,7 +1,7 @@
 #ifndef GADEIC_H_
 #define GADEIC_H_
 #include <stdbool.h>
-
+#include "../utils/macposix.h"
 //#include <utils/GadeiParams.h>
 #ifdef __cplusplus
 extern "C" {

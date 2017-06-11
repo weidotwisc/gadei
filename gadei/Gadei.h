@@ -7,7 +7,7 @@
 
 #ifndef GADEI_H_
 #define GADEI_H_
-
+#include"../utils/macposix.h"
 namespace gadei {
 
 class Gadei {

@@ -10,6 +10,7 @@
 
 
 #include <pthread.h>
+#include "../../utils/macposix.h"
 /**
  * Design principle:
  * (1) all groups of sync variables and scalar values are mmaped a "group" file. a group of control panel data should map

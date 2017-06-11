@@ -44,15 +44,20 @@ else
     endif
 endif
 
-CXX = g++
-CC = gcc
-
+CXX ?= g++
+CC ?= gcc
+NVCC ?= nvcc
 GADEI_CXXFLAGS := $(CXXFLAGS) -std=c++11 -O3 -I$(CUDA_HOME)/include/ -I$(GADEI_HOME) -DNLC_PROFILE  -fopenmp -fpic -shared
-GADEI_LDFLAGS := $(LDFLAGS) -L$(CUDA_HOME)/lib64 -lpthread -lcudart -lcublas -fopenmp
+GADEI_LDFLAGS := $(LDFLAGS) -L$(CUDA_HOME)/lib64 -L$(CUDA_HOME)/lib -lpthread -lcudart -lcublas -fopenmp
 
 ifeq ($(arch), ppc64le)
 	# POWER8 LE
 	GADEI_CXXFLAGS := $(GADEI_CXXFLAGS) -DPPC64LE
+endif
+
+ifeq ($(NLC_PLATFORM), MAC)
+	# MAC
+	GADEI_CXXFLAGS := $(GADEI_CXXFLAGS) -D__APPLE__
 endif
 
 
@@ -112,13 +117,13 @@ endif
 
 	
 ./cuda/%.o:	./cuda/%.cu
-	nvcc -c -Xcompiler -fPIC $(NVCCFLAGS)  $< -o $@
+	$(NVCC) -m64 -c -Xcompiler -fPIC $(NVCCFLAGS)   $< -o $@
 	
 	
 all:libgadei libluai
 
 $(GADEILIB):	$(GADEI_OBJS) $(GADEIFINE_OBJS) $(GADEIMAVG_OBJS) $(GADEIP2P_OBJS) $(GADEI_TESTER_OBJS) $(UTILS_OBJS) $(CUDA_OBJS)	$(LIBDIR) 
-	$(CXX) -fpic -shared $(GADEI_OBJS) $(GADEIFINE_OBJS) $(GADEIMAVG_OBJS) $(GADEIP2P_OBJS) $(GADEI_TESTER_OBJS) $(UTILS_OBJS) $(CUDA_OBJS) -o $@ $(GADEI_LDFLAGS) 
+	$(CXX) -m64 -fpic -shared $(GADEI_OBJS) $(GADEIFINE_OBJS) $(GADEIMAVG_OBJS) $(GADEIP2P_OBJS) $(GADEI_TESTER_OBJS) $(UTILS_OBJS) $(CUDA_OBJS) -o $@ $(GADEI_LDFLAGS) 
 
 $(LUAILIB): $(LUAI_OBJS) $(LUAI_C_OBJS)
 	$(CXX) -fpic -shared $(LUAI_OBJS) $(LUAI_C_OBJS) -o $@ $(LUAI_LDFLAGS) 

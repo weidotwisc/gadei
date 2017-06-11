@@ -6,6 +6,12 @@ then
      echo "local"
      export TORCH_HOME=/home/weiz/torch/distro/install
      export CUDA_HOME=/usr/local/cuda-7.0
+
+elif [ x$NLC_PLATFORM == "xMAC" ] 
+then
+     echo "MAC"
+     export TORCH_HOME=/Users/weiz/torch/install
+     export CUDA_HOME=/Developer/NVIDIA/CUDA-8.0
 elif [ x$NLC_PLATFORM == "xx1" ] 
 then
      echo "X1 Carbon"

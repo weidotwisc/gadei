@@ -9,7 +9,7 @@
 #define MEMUTILS_H_
 #include "cuda/CudaUtils.h"
 #include "GadeiParams.h"
-
+#include "macposix.h"
 namespace gadei {
 enum memcpyDir{
 	TORCH_TO_SCHEDULER,
